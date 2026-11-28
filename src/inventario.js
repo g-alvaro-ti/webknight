@@ -36,10 +36,9 @@ function criarBotaoInventario() {
 // ============================================================
 
 function criarOverlayInventario() {
-    const telaJogo = document.querySelector("#tela-jogo");
-    if (!telaJogo) return;
+    if (document.getElementById("inventario-overlay")) return;
 
-    // ---- Overlay (fundo escuro sobre o jogo) ----
+    // ---- Overlay (fundo escuro sobre a tela atual) ----
     const overlay = document.createElement("div");
     overlay.id = "inventario-overlay";
 
