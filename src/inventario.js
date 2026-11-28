@@ -38,6 +38,8 @@ function criarBotaoInventario() {
 function criarOverlayInventario() {
     if (document.getElementById("inventario-overlay")) return;
 
+    const telaJogo = document.querySelector("#tela-jogo");
+
     // ---- Overlay (fundo escuro sobre a tela atual) ----
     const overlay = document.createElement("div");
     overlay.id = "inventario-overlay";
@@ -100,7 +102,8 @@ function criarOverlayInventario() {
     janela.appendChild(legenda);
     overlay.appendChild(janela);
 
-    telaJogo.appendChild(overlay);
+    // Anexa ao body (ou telaJogo como fallback) para que o overlay funcione tanto no jogo quanto na tela de batalha
+    (document.body || telaJogo).appendChild(overlay);
 
     // Fecha ao clicar fora da janela (no fundo do overlay)
     overlay.addEventListener("click", (e) => {
@@ -112,7 +115,7 @@ function criarOverlayInventario() {
 // ABRIR / FECHAR
 // ============================================================
 
-function abrirInventario() {
+export function abrirInventario() {
     const overlay = document.getElementById("inventario-overlay");
     if (!overlay) return;
     overlay.classList.add("inventario-visivel");
