@@ -49,9 +49,10 @@
 /* ---- Overlay do inventário (por cima do jogo) ---- */
 #inventario-overlay {
     display: none;              /* JS controla a visibilidade */
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 150;
+    padding: 20px;
 
     /* Fundo semitransparente escuro igual ao estilo do jogo */
     background-color: rgba(14, 0, 4, 0.82);
