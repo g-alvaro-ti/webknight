@@ -1,0 +1,190 @@
+/* ============================================================
+   inventario.css  —  assets/css/
+   Painel de inventário: botão no painel lateral + overlay
+   sobre a janela de jogo. Segue o design de painel-jogador.css.
+   ============================================================ */
+
+/* ---- Botão "INVENTÁRIO" embaixo do card de localização ---- */
+#painel-btn-inventario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    cursor: pointer;
+
+    font-family: 'Silkscreen', monospace;
+    font-size: clamp(0.48rem, 0.78vw, 0.6rem);
+    font-weight: bold;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0px 1px rgba(255, 0, 0, 0.6);
+
+    background-color: var(--cor-escuro2);
+    border: 3px solid var(--cor-cinza2);
+    outline: 3px solid var(--cor-cinza1);
+    border-radius: 5px;
+    box-shadow: 0px 5px var(--cor-cinza1);
+    padding: clamp(6px, 0.9vh, 10px) clamp(8px, 1vw, 14px);
+
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+#painel-btn-inventario:hover { background-color: var(--cor-vermelho); }
+
+/* Ícone SVG dentro do botão lateral */
+.painel-btn-inventario-icone {
+    width: clamp(10px, 1.2vw, 14px);
+    height: clamp(10px, 1.2vw, 14px);
+    flex-shrink: 0;
+    image-rendering: pixelated;
+}
+
+/* Em tela pequena (painel oculto) o botão some junto com o painel */
+#painel-jogador.painel-oculto #painel-btn-inventario {
+    /* O próprio painel já está display:none, então este seletor só
+       existe por clareza semântica — nenhuma regra extra necessária. */
+}
+
+/* ---- Overlay do inventário (por cima do jogo) ---- */
+#inventario-overlay {
+    display: none;              /* JS controla a visibilidade */
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+
+    /* Fundo semitransparente escuro igual ao estilo do jogo */
+    background-color: rgba(14, 0, 4, 0.82);
+
+    align-items: center;
+    justify-content: center;
+}
+#inventario-overlay.inventario-visivel {
+    display: flex;
+}
+
+/* ---- Janela do inventário ---- */
+#inventario-janela {
+    background-color: var(--cor-escuro2);
+    border: 3px solid var(--cor-cinza2);
+    outline: 3px solid var(--cor-cinza1);
+    border-radius: 5px;
+    box-shadow: 0px 5px var(--cor-cinza1);
+    padding: clamp(10px, 1.5vh, 18px) clamp(12px, 1.5vw, 20px);
+
+    width: clamp(260px, 55vw, 520px);
+    max-height: 80vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1vh, 12px);
+}
+
+/* ---- Cabeçalho da janela ---- */
+.inventario-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--cor-cinza1);
+    padding-bottom: 6px;
+    margin-bottom: 2px;
+}
+
+.inventario-titulo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(0.6rem, 1vw, 0.78rem);
+    font-weight: bold;
+    color: var(--cor-cinza2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0px 1px rgba(255, 0, 0, 0.6);
+}
+
+/* Ícone SVG no cabeçalho da janela */
+.inventario-titulo-icone {
+    width: clamp(12px, 1.4vw, 16px);
+    height: clamp(12px, 1.4vw, 16px);
+    flex-shrink: 0;
+    image-rendering: pixelated;
+}
+
+/* Botão de fechar (❮ estilo painel-jogador) */
+#inventario-btn-fechar {
+    cursor: pointer;
+
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.55rem;
+    color: var(--cor-cinza2);
+
+    background-color: var(--cor-escuro1);
+    border: 1px solid var(--cor-cinza1);
+    border-radius: 3px;
+    padding: 3px 7px;
+
+    transition: color 0.15s, border-color 0.15s;
+}
+#inventario-btn-fechar:hover { color: white; border-color: var(--cor-cinza2); }
+
+/* ---- Grid de slots do inventário ---- */
+.inventario-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(42px, 7vw, 60px), 1fr));
+    gap: clamp(5px, 0.8vw, 8px);
+}
+
+/* ---- Slot individual ---- */
+.inventario-slot {
+    aspect-ratio: 1 / 1;
+
+    background-color: var(--cor-escuro1);
+    border: 2px solid var(--cor-cinza1);
+    border-radius: 4px;
+    box-shadow: inset 0px 2px 4px rgba(0, 0, 0, 0.6);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: default;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.inventario-slot:hover {
+    border-color: var(--cor-cinza2);
+    background-color: var(--cor-vermelho);
+}
+
+/* Slot com item (futuro) */
+.inventario-slot.tem-item {
+    cursor: pointer;
+    border-color: var(--cor-cinza2);
+}
+
+/* Ícone placeholder do slot vazio */
+.inventario-slot-vazio {
+    width: 40%;
+    height: 40%;
+    opacity: 0.18;
+    /* Cruz pixel-art via box-shadow — sem imagem externa */
+    background-color: var(--cor-cinza2);
+    clip-path: polygon(
+        35% 0%, 65% 0%,
+        65% 35%, 100% 35%,
+        100% 65%, 65% 65%,
+        65% 100%, 35% 100%,
+        35% 65%, 0% 65%,
+        0% 35%, 35% 35%
+    );
+}
+
+/* ---- Legenda inferior ---- */
+.inventario-legenda {
+    font-size: clamp(0.44rem, 0.7vw, 0.55rem);
+    color: var(--cor-cinza2);
+    text-align: center;
+    opacity: 0.6;
+    margin-top: 2px;
+}
