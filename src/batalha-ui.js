@@ -1,4 +1,4 @@
-import { exibirModalEvolucao } from "./evolucao.js";
+import { abrirInventario } from "./inventario.js";
 import {jogador} from "./painel-jogador.js";
 let podeFugir = true;
 let podeUsarItem = true;
