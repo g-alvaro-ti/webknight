@@ -68,9 +68,7 @@ async function aoClicarDefender() {
 
 async function aoClicarItem() {
     console.log("Botão ITEM acionado.");
-    if (typeof exibirModalEvolucao === "function") {
-        exibirModalEvolucao(jogador);
-    }
+    abrirInventario()
 }
 
 async function aoClicarFugir() {
