@@ -1,0 +1,166 @@
+// ============================================================
+// inventario.js  —  src/
+// Painel de inventário: overlay sobre o #tela-jogo com grid
+// de slots vazios. Segue o mesmo padrão de painel-jogador.js.
+// Os itens e a classe Item serão integrados futuramente.
+// ============================================================
+
+// ---- Configurações ----
+const INVENTARIO_TOTAL_SLOTS = 21; // slots exibidos no grid
+
+// ============================================================
+// CRIAÇÃO DO BOTÃO (dentro do #painel-jogador existente)
+// ============================================================
+
+function criarBotaoInventario() {
+    const painel = document.getElementById("painel-jogador");
+    if (!painel) return;
+
+    const btn = document.createElement("button");
+    btn.id = "painel-btn-inventario";
+    // Ícone Knapsack — Lorc (game-icons.net, CC BY 3.0)
+    btn.innerHTML = `
+        <svg class="painel-btn-inventario-icone" xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+          <path d="M230.125 18.156V247h49.313V18.156h-49.313zM78.812 21.438l-16 136.906c48.707 30.112 97.637 47.843 148.625 53.094V33.125c-44.244-1.822-88.46-5.89-132.625-11.688zm349.438.28c-43.398 6.814-86.784 10.647-130.125 11.97v175c46.732-7.458 95.816-24.375 148.438-50.844L428.25 21.72zm-1.938 166.532c-44.474 19.847-87.06 32.836-128.187 38.97V247h37.031v143.188h-37.031v8.718c0 34.41-20.516 56.084-43.25 56.28-22.734.2-43.438-21.34-43.438-56.28v-8.72l-27.656.002h-9.343V247h37.001v-17.188c-43.774-4.164-86.14-16.857-127.687-38.062 5.04 92.69 3.66 185.37-5.063 278.063 117.402 32.047 234.788 31.002 352.188 0-6.853-93.858-9.223-187.706-4.563-281.563zm-233.187 77.438V371.5H316.47V265.687H193.124zm20.47 18.156H296v67.5h-82.406v-67.5zm18.686 18.687v30.126h45.032V302.53h-45.03zm-2.155 87.658v8.718c0 28.23 13.32 37.692 24.594 37.594 11.27-.098 24.718-10.018 24.718-37.594v-8.72l-49.313.002z"/>
+        </svg>
+        <span>Inventário</span>`;
+    btn.addEventListener("click", abrirInventario);
+
+    // Adiciona APÓS o último filho do painel (card de localização)
+    painel.appendChild(btn);
+}
+
+// ============================================================
+// CRIAÇÃO DO OVERLAY DE INVENTÁRIO (dentro do #tela-jogo)
+// ============================================================
+
+function criarOverlayInventario() {
+    const telaJogo = document.querySelector("#tela-jogo");
+    if (!telaJogo) return;
+
+    // ---- Overlay (fundo escuro sobre o jogo) ----
+    const overlay = document.createElement("div");
+    overlay.id = "inventario-overlay";
+
+    // ---- Janela central ----
+    const janela = document.createElement("div");
+    janela.id = "inventario-janela";
+
+    // ---- Cabeçalho ----
+    const header = document.createElement("div");
+    header.className = "inventario-header";
+
+    const titulo = document.createElement("span");
+    titulo.className = "inventario-titulo";
+    // Mesmo ícone Knapsack no cabeçalho da janela
+    titulo.innerHTML = `
+        <svg class="inventario-titulo-icone" xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+          <path d="M230.125 18.156V247h49.313V18.156h-49.313zM78.812 21.438l-16 136.906c48.707 30.112 97.637 47.843 148.625 53.094V33.125c-44.244-1.822-88.46-5.89-132.625-11.688zm349.438.28c-43.398 6.814-86.784 10.647-130.125 11.97v175c46.732-7.458 95.816-24.375 148.438-50.844L428.25 21.72zm-1.938 166.532c-44.474 19.847-87.06 32.836-128.187 38.97V247h37.031v143.188h-37.031v8.718c0 34.41-20.516 56.084-43.25 56.28-22.734.2-43.438-21.34-43.438-56.28v-8.72l-27.656.002h-9.343V247h37.001v-17.188c-43.774-4.164-86.14-16.857-127.687-38.062 5.04 92.69 3.66 185.37-5.063 278.063 117.402 32.047 234.788 31.002 352.188 0-6.853-93.858-9.223-187.706-4.563-281.563zm-233.187 77.438V371.5H316.47V265.687H193.124zm20.47 18.156H296v67.5h-82.406v-67.5zm18.686 18.687v30.126h45.032V302.53h-45.03zm-2.155 87.658v8.718c0 28.23 13.32 37.692 24.594 37.594 11.27-.098 24.718-10.018 24.718-37.594v-8.72l-49.313.002z"/>
+        </svg>
+        Inventário`;
+
+    const btnFechar = document.createElement("button");
+    btnFechar.id = "inventario-btn-fechar";
+    btnFechar.textContent = "❮ Fechar";
+    btnFechar.title = "Fechar inventário";
+    btnFechar.addEventListener("click", fecharInventario);
+
+    header.appendChild(titulo);
+    header.appendChild(btnFechar);
+
+    // ---- Grid de slots ----
+    const grid = document.createElement("div");
+    grid.id = "inventario-grid";
+    grid.className = "inventario-grid";
+
+    for (let i = 0; i < INVENTARIO_TOTAL_SLOTS; i++) {
+        const slot = document.createElement("div");
+        slot.className = "inventario-slot";
+        slot.dataset.slotIndex = i;
+        slot.title = `Slot ${i + 1} — vazio`;
+
+        // Ícone decorativo de slot vazio (cruz pixel-art via CSS)
+        const ico = document.createElement("span");
+        ico.className = "inventario-slot-vazio";
+        ico.setAttribute("aria-hidden", "true");
+
+        slot.appendChild(ico);
+        grid.appendChild(slot);
+    }
+
+    // ---- Legenda ----
+    const legenda = document.createElement("p");
+    legenda.className = "inventario-legenda";
+    legenda.textContent = `${INVENTARIO_TOTAL_SLOTS} slots`;
+
+    // ---- Monta a janela ----
+    janela.appendChild(header);
+    janela.appendChild(grid);
+    janela.appendChild(legenda);
+    overlay.appendChild(janela);
+
+    telaJogo.appendChild(overlay);
+
+    // Fecha ao clicar fora da janela (no fundo do overlay)
+    overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) fecharInventario();
+    });
+}
+
+// ============================================================
+// ABRIR / FECHAR
+// ============================================================
+
+function abrirInventario() {
+    const overlay = document.getElementById("inventario-overlay");
+    if (!overlay) return;
+    overlay.classList.add("inventario-visivel");
+}
+
+function fecharInventario() {
+    const overlay = document.getElementById("inventario-overlay");
+    if (!overlay) return;
+    overlay.classList.remove("inventario-visivel");
+}
+
+// ============================================================
+// ATUALIZAÇÃO FUTURA
+// ============================================================
+// Quando a classe Item for implementada, chamar:
+//   atualizarGridInventario(listaDeItens)
+// para preencher os slots com os itens reais.
+
+function atualizarGridInventario(itens = []) {
+    const grid = document.getElementById("inventario-grid");
+    if (!grid) return;
+
+    const slots = grid.querySelectorAll(".inventario-slot");
+    slots.forEach((slot, i) => {
+        const item = itens[i];
+        // Limpa o slot
+        slot.innerHTML = "";
+        slot.classList.remove("tem-item");
+        slot.title = `Slot ${i + 1} — vazio`;
+
+        if (item) {
+            // Item presente (implementação futura)
+            slot.classList.add("tem-item");
+            slot.title = item.nome || `Slot ${i + 1}`;
+            // Renderização do item virá aqui
+        } else {
+            // Slot vazio — ícone decorativo
+            const ico = document.createElement("span");
+            ico.className = "inventario-slot-vazio";
+            ico.setAttribute("aria-hidden", "true");
+            slot.appendChild(ico);
+        }
+    });
+}
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+criarBotaoInventario();
+criarOverlayInventario();
