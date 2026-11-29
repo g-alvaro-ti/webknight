@@ -36,7 +36,7 @@
                 <p>Uma aventura está prestes a começar...</p>
                 <button id="btn-iniciar" class="btn-menu-principal">JOGAR!</button>
                 <button id="btn-configuracoes" class="btn-menu-principal">CONFIGURAÇÕES</button>
-                <button id="btn-guia" class="btn-menu-principal">GUIA</button>
+                <button id="btn-guia" class="btn-menu-principal">INTRODUÇÃO</button>
             </div>
         </div>
 
@@ -138,30 +138,45 @@
             
             <div id="boas-vindas">
                 <h2>Bem vindo ao WebKnight!</h2>
-    
                 <p>
-                    Um mundo onde a honra, a estratégia e o destino se cruzam a cada movimento.
-                    Em Webkingth, cada decisão tem um peso real e cada turno pode ser a diferença
-                    entre a glória eterna e a queda total.
+                    Você acorda em uma floresta escura sem saber como chegou ali.
                 </p>
-    
-                <h4>Como funciona a jornada</h4>
-                <ul class="jornada">
-                    <li><strong>Sistema:</strong> RPG de Turno (cada jogador age estrategicamente na sua vez).</li>
-                    <li><strong>Foco:</strong> Combates táticos, evolução de personagem e exploração.</li>
-                </ul>
-    
                 <p>
-                    Preparem suas fichas, ergam suas armas e respondam: 
-                    <strong>quem são vocês nas terras de Webkingth?</strong>
+                    Explore o mapa, encontre os inimigos que vagam pelo cenário
+                    e sobreviva às batalhas para avançar de região.
+                </p>
+                <p>
+                    Você decide como será sua jornada.
+                    Seja batalhando, fugindo de conflitos ou colecionando tudo o que vê, a narrativa irá refletir como você se comportou.
+                </p>
+                <p>
+                    Avance de cenário em cenário e veja o quão longe você consegue chegar.
+                </p>
+            </div>
+
+            <div id="instrucoes" hidden>
+                <p>
+                    A cada partida nova, você começará em um cenário desconhecido.
+                </p>
+                <p>
+                    Pressione WASD ou as setas para se mover de quadrado em quadrado no mapa. Toda vez que você se mover, os inimigos se movem junto.
+                </p>
+                <p>
+                    Pisar sobre um item irá guardá-lo no seu inventário, e deixar um inimigo avançar até você iniciará uma batalha em turnos.
+                </p>
+                <p>
+                    Enfrente suas batalhas e use seus itens para vencer e evoluir de nível, podendo melhorar seus atributos.
+                </p>
+                <p>
+                    Chegar na luz amarela no final de cada mapa irá te avançar pra próxima região. Mas tome cuidado, a cada 5 cenários um chefe poderoso estará te aguardando.
                 </p>
             </div>
             
-            <div class="container-inimigo"></div>
+            <div class="container-inimigo" hidden></div>
 
             <div class="navegacao-guia">
                 <button id="btn-anterior" class="btn-modal">◀ Anterior</button>
-                <span id="contador-inimigos">1 / 3</span>
+                <span id="contador-inimigos">Início</span>
                 <button id="btn-proximo" class="btn-modal">Próximo ▶</button>
             </div>
         </div>

@@ -1,4 +1,5 @@
-#boas-vindas p {
+#boas-vindas p,
+#instrucoes p {
     text-align: justify;
 }
 
