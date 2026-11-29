@@ -1,0 +1,52 @@
+#boas-vindas p {
+    text-align: justify;
+}
+
+#boas-vindas h4 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.jornada li {
+    margin: 10px 15px;
+    font-size: 13px;
+}
+
+.detalhe-inimigo {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.sprite {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    background-position: center center;
+    background-size: 350px 350px;
+}
+
+.informacoes-inimigo {
+    margin: 0 0 8px 0;
+    text-align: left;
+}
+
+.estatisticas {
+    display: grid;
+    margin: 10px;
+    font-size: 14px;
+}
+
+.navegacao-guia {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+#btn-anterior, #btn-proximo {
+    width: 120px;
+}

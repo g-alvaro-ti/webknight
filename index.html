@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="assets/css/sprites-batalha.css">
     <link rel="stylesheet" href="assets/css/painel-jogador.css">
     <link rel="stylesheet" href="assets/css/inventario.css">
+    <link rel="stylesheet" href="assets/css/guia.css">
     
     <title>WebKnight</title>
 </head>
@@ -35,6 +36,7 @@
                 <p>Uma aventura está prestes a começar...</p>
                 <button id="btn-iniciar" class="btn-menu-principal">JOGAR!</button>
                 <button id="btn-configuracoes" class="btn-menu-principal">CONFIGURAÇÕES</button>
+                <button id="btn-guia" class="btn-menu-principal">GUIA</button>
             </div>
         </div>
 
@@ -128,6 +130,42 @@
             </div>
         </div>
     </section>
+
+    <!-- Modal de guia exibindo informações dos inimigos -->
+    <div id="modal-guia" class="modal-overlay" hidden>
+        <div class="modal-conteudo">
+            <button class="btn-fechar" data-fechar="modal-guia">X</button>
+            
+            <div id="boas-vindas">
+                <h2>Bem vindo ao WebKnight!</h2>
+    
+                <p>
+                    Um mundo onde a honra, a estratégia e o destino se cruzam a cada movimento.
+                    Em Webkingth, cada decisão tem um peso real e cada turno pode ser a diferença
+                    entre a glória eterna e a queda total.
+                </p>
+    
+                <h4>Como funciona a jornada</h4>
+                <ul class="jornada">
+                    <li><strong>Sistema:</strong> RPG de Turno (cada jogador age estrategicamente na sua vez).</li>
+                    <li><strong>Foco:</strong> Combates táticos, evolução de personagem e exploração.</li>
+                </ul>
+    
+                <p>
+                    Preparem suas fichas, ergam suas armas e respondam: 
+                    <strong>quem são vocês nas terras de Webkingth?</strong>
+                </p>
+            </div>
+            
+            <div class="container-inimigo"></div>
+
+            <div class="navegacao-guia">
+                <button id="btn-anterior" class="btn-modal">◀ Anterior</button>
+                <span id="contador-inimigos">1 / 3</span>
+                <button id="btn-proximo" class="btn-modal">Próximo ▶</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Tela com o mapa do jogo, jogador e inimigos -->
     <section id="tela-jogo" hidden>
@@ -273,8 +311,9 @@
         </div>
     </div>
 
-    <script src="src/constants/mapa.js"></script>
     <script type="module" src="src/constants/personagens.js"></script>
+    <script type="module" src="src/guia.js"></script>
+    <script src="src/constants/mapa.js"></script>
     <script src="src/audio.js"></script>
     <script src="src/gerenciador-chaves.js"></script>
     <script src="src/script.js"></script>

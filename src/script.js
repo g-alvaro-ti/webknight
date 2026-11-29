@@ -76,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalLogin = document.querySelector("#modal-login");
     const modalLogout = document.querySelector("#modal-logout");
 
+
     const formLogin = document.querySelector("#form-login");
 
     const btnCancelarLogout = document.querySelector("#btn-cancelar-logout");
@@ -146,5 +147,10 @@ document.addEventListener("DOMContentLoaded", () => {
         // A lógica de autenticação será implementada posteriormente
     });
 
-
+    const btn_guia = document.querySelector("#btn-guia");
+    const modal_guia = document.querySelector("#modal-guia");
+    
+    btn_guia.addEventListener("click", () => {
+        modal_guia.hidden = false;
+    })
 });
