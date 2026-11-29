@@ -94,9 +94,10 @@ const NARRATIVAS_FALLBACK = [
 ];
 
 // Fallback específico para a apresentação de um chefe.
+// {chefe} vira o nome do chefe da fase (ou "O guardião deste lugar", se não houver nome).
 const NARRATIVA_FALLBACK_CHEFE = {
      regiao: "Ruina",
-     texto: "Um rugido faz o chão estremecer, {nome}. O guardião deste lugar finalmente se revelou, e não pretende deixá-lo passar com vida."
+     texto: "Um rugido faz o chão estremecer, {nome}. {chefe} finalmente se revelou, e não pretende deixá-lo passar com vida."
 };
 
 // Utilizando composição para a narrativa, pois toda narrativa tem um jogador.
@@ -157,6 +158,13 @@ export class Narrativa {
           return this.#transicoes > 0 && this.#transicoes % TRANSICOES_ATE_CHEFE === 0;
      }
 
+     // O cenário que está prestes a ser carregado (transição AINDA não registrada) será de chefe?
+     // Serve para decidir o mapa de chefe antes de gerar mapa e narrativa.
+     // Dá o mesmo resultado que proximoCenarioEhChefe terá depois do registrarTransicao().
+     get proximoCenarioSeraChefe() {
+         return !this.ehInicio && (this.#transicoes + 1) % TRANSICOES_ATE_CHEFE === 0;
+     }
+
      // Cópia do histórico, para que ninguém altere a lista interna por fora.
      get historico() {
           return [...this.#historico];
@@ -212,10 +220,14 @@ export class Narrativa {
      }
 
      // Prompt de apresentação de chefe: mais tenso, mas coerente com o que já aconteceu.
-     gerarPromptChefe({ tipoCenario = "Floresta", descricaoMapa = "" } = {}) {
+     // "nomeChefe" (opcional) é o nome do chefe que aparece no mapa, para a história apresentar o mesmo.
+     gerarPromptChefe({ tipoCenario = "Floresta", descricaoMapa = "", nomeChefe = "" } = {}) {
           const nome = this.#jogador.nome;
-          this.#promptGeral = [
-               `Você é o narrador de um jogo de RPG de fantasia. O jogador ${nome} está prestes a enfrentar um CHEFE, um inimigo muito mais poderoso que os anteriores.`,
+          const linhas = [
+               `Você é o narrador de um jogo de RPG de fantasia. O jogador ${nome} está prestes a enfrentar um CHEFE, um inimigo muito mais poderoso que os anteriores.`
+          ];
+          if (nomeChefe) linhas.push(`O chefe se chama ${nomeChefe}. Apresente-o pelo nome.`);
+          linhas.push(
                "",
                this.#blocoContexto(tipoCenario, descricaoMapa),
                "",
@@ -223,7 +235,8 @@ export class Narrativa {
                "Não contradiga o histórico e não cite números.",
                "",
                this.#blocoRegras()
-          ].join("\n");
+          );
+          this.#promptGeral = linhas.join("\n");
           return this.#promptGeral;
      }
 
@@ -296,8 +309,9 @@ export class Narrativa {
 
      // Narrativa de fallback para quando a API falha.
      // Prefere um texto da mesma região do mapa atual e evita repetir o último usado.
+     // Para chefe, usa o texto de chefe (com o nome do chefe, se informado).
      // Retorna { texto, regiao }, onde "regiao" sugere o cenário de fallback correspondente.
-     obterFallback(ehChefe = false, regiao = null) {
+     obterFallback(ehChefe = false, regiao = null, nomeChefe = "") {
           let item;
 
           if (ehChefe) {
@@ -315,7 +329,9 @@ export class Narrativa {
 
           return {
                regiao: item.regiao,
-               texto: item.texto.replaceAll("{nome}", this.#jogador.nome)
+               texto: item.texto
+                    .replaceAll("{nome}", this.#jogador.nome)
+                    .replaceAll("{chefe}", nomeChefe || "O guardião deste lugar")
           };
      }
 

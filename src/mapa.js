@@ -1,7 +1,7 @@
 import {notificarMudancaMapa} from "./painel-jogador.js";
-import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa
+import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
+import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, avisarSaidaBloqueada } from "./fases.js";
 
-} from "./prompt.js";
 const mapaContainer = document.querySelector(".jogo-mapa-container");
 
 let jogadorElemento = null;
@@ -488,6 +488,11 @@ setInterval(tentarMover, 16);
 
 let carregandoMapa = false;
 
+// Trava/destrava o movimento do jogador (usado pela tela de derrota)
+export function travarMapa(estado) {
+    carregandoMapa = estado;
+}
+
 // 1. Detectar quando o jogador entra em uma célula com inimigo
 // 2. Exibir uma mensagem no console indicando o encontro, sem implementar batalhas
 export function detectarEncontroInimigo(linha, coluna, celula) {
@@ -501,10 +506,15 @@ export function detectarSaida(linha, coluna) {
     trocarDeMapa();
 }
 
-// 4. Solicitar um novo mapa e uma nova narrativa
-// 5. Atualizar a tela com o novo mapa, preservando as estatísticas da sessão
 export async function trocarDeMapa() {
     if (carregandoMapa) return;
+
+    // NOVO: se a fase é de chefe e ele ainda está vivo, a saída fica bloqueada
+    if (!saidaLiberada()) {
+        avisarSaidaBloqueada();
+        return;
+    }
+
     carregandoMapa = true;
 
     // Esvazia fila de movimentos para evitar passos residuais durante o carregamento
@@ -517,6 +527,9 @@ export async function trocarDeMapa() {
     const proximoCenario = (typeof obterProximoCenario === "function")
         ? obterProximoCenario(cenarioAtual)
         : cenario_aleatorio(lista_regiao);
+
+    // NOVO: decide se o próximo cenário é de chefe (ANTES de pedir mapa e narrativa)
+    const fase = definirProximaFase(proximoCenario);
 
     const numeroProximoMapa = (typeof dadosLocalizacao !== "undefined" && dadosLocalizacao.mapasVisitados)
         ? dadosLocalizacao.mapasVisitados + 1
@@ -537,7 +550,10 @@ export async function trocarDeMapa() {
         const promessaNarrativa = solicitarNovaNarrativa(proximoCenario, numeroProximoMapa);
         const dadosMapa = await solicitarNovoMapa(proximoCenario);
 
-        gerarMapa(dadosMapa.matriz_mapa, dadosMapa.tipo_cenario);
+        // NOVO: na fase de chefe, o mapa fica só com o chefe
+        const matriz = fase.ehChefe ? prepararMapaDeChefe(dadosMapa.matriz_mapa) : dadosMapa.matriz_mapa;
+        gerarMapa(matriz, dadosMapa.tipo_cenario);
+        if (fase.ehChefe) aplicarVisualChefe();   // NOVO: chefe maior, com brilho, e nome na região
         mapaAtualizado = true;
 
         const novaNarrativa = await promessaNarrativa;

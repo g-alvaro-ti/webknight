@@ -1,5 +1,6 @@
 import {gerarMapa,adicionarSpriteAnimado} from "./mapa.js";
 import { STATUS_JOGADOR} from "./constants/personagens.js";
+import { obterFaseAtual } from "./fases.js";
 
 const PISO = 0;
 const SAIDA = 1;
@@ -240,12 +241,21 @@ const NARRATIVAS_PADRAO = {
 
 // Geração padrão: sorteia o cenário, monta o mapa padrão local e
 // exibe o texto de abertura correspondente. Tudo sem depender da API.
-function gerarMapaPadrao() {
+async function gerarMapaPadrao() {
     const cenario = cenario_aleatorio(lista_regiao);
     const matrizPadrao = MAPAS_PADRAO[cenario] || MAPAS_PADRAO[FLORESTA];
 
     gerarMapa(matrizPadrao.map(linha => [...linha]), cenario);
     exibirNarrativa(NARRATIVAS_PADRAO[cenario]);
+
+    // registra o texto de abertura na Narrativa. Sem isso, a primeira troca de mapa
+    // é tratada como "início da jornada" e o chefe chega um cenário atrasado.
+    try {
+        await garantirNarrativa();
+        narrativa.registrarTrecho(NARRATIVAS_PADRAO[cenario]);
+    } catch (erro) {
+        console.warn("Não foi possível iniciar a Narrativa.", erro);
+    }
 }
 
 // Caminho escolhido no modal do botão jogar: mapa e história gerados pelo Gemini.
@@ -292,11 +302,11 @@ botaoModalGeminiSim.addEventListener("click", async () => {
 
 // Caminho escolhido no modal do botão jogar: geração padrão, sem o Gemini.
 // Mapa padrão local + texto de abertura padrão, tudo sem chamar a API.
-botaoModalGeminiNao.addEventListener("click", () => {
+botaoModalGeminiNao.addEventListener("click", async () => {
     mensagemErroSemChave.hidden = true;
     mensagemSucessoGemini.hidden = true;
 
-    gerarMapaPadrao();
+    await gerarMapaPadrao();
 
     // Fecha o modal e entra na tela do jogo
     entrarNoJogo();
@@ -429,6 +439,11 @@ const TIMEOUT_NARRATIVA_MS = 15000;
 // Narrativa da partida atual (criada em iniciarNarrativa).
 let narrativa = null;
 
+// Lida por fases.js e fim-de-jogo.js (contadores da narrativa)
+export function obterNarrativa() {
+    return narrativa;
+}
+
 // Cria a narrativa para o jogador. A classe é carregada com import() dinâmico porque os
 // scripts do index.html são clássicos (sem type="module") e não aceitam "import" estático.
 // "dadosSalvos" é o objeto vindo do Firebase (resultado de narrativa.exportar()), se houver.
@@ -511,6 +526,7 @@ async function gerarNarrativa({ tipoCenario = "Floresta", descricaoMapa = "", fo
     exibirNarrativa("O narrador está escrevendo...");
 
     const ehChefe = narrativa.proximoCenarioEhChefe;
+    const nomeChefe = obterFaseAtual().chefe?.nome ?? "";
     let texto = "";
     let usouFallback = false;
     let regiaoFallback = null;
@@ -519,7 +535,7 @@ async function gerarNarrativa({ tipoCenario = "Floresta", descricaoMapa = "", fo
         if (forcarFallback) throw new Error("Fallback solicitado.");
 
         let prompt;
-        if (ehChefe)                 prompt = narrativa.gerarPromptChefe({ tipoCenario, descricaoMapa });
+        if (ehChefe)                 prompt = narrativa.gerarPromptChefe({ tipoCenario, descricaoMapa, nomeChefe });
         else if (narrativa.ehInicio) prompt = narrativa.gerarPromptInicial(tipoCenario, descricaoMapa);
         else                         prompt = narrativa.gerarPromptContinuacao({ tipoCenario, descricaoMapa });
 
@@ -527,7 +543,7 @@ async function gerarNarrativa({ tipoCenario = "Floresta", descricaoMapa = "", fo
         if (!texto) throw new Error("A API retornou uma narrativa vazia.");
     } catch (erro) {
         console.warn("Narrativa: usando texto de fallback.", erro);
-        const fallback = narrativa.obterFallback(ehChefe, tipoCenario);
+        const fallback = narrativa.obterFallback(ehChefe, tipoCenario, nomeChefe);
         texto = fallback.texto;
         regiaoFallback = fallback.regiao;
         usouFallback = true;
