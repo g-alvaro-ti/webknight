@@ -1,7 +1,7 @@
 import {gerarMapa,adicionarSpriteAnimado} from "./mapa.js";
 import { STATUS_JOGADOR} from "./constants/personagens.js";
 import { obterFaseAtual } from "./fases.js";
-import { CELULAS_MAPA, CONFIG_GEMINI, LISTA_REGIOES, REGIOES } from "./constants/prompt.js";
+import { CELULAS_MAPA, CONFIG_GEMINI, LISTA_REGIOES, REGIOES, MAPAS_PADRAO, NARRATIVAS_PADRAO } from "./constants/prompt.js";
 
 export const lista_regiao = LISTA_REGIOES
 

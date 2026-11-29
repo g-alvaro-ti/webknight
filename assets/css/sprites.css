@@ -131,7 +131,7 @@
 }
 
 .demon-idle {
-    --sprite-url: url("../sprites/Demon_A_Idle.png");
+    --sprite-url: url("../sprites/Trigon_A_Idle.png");
     --sprite-frames: 6;
     --sprite-duracao: 1s;
 
@@ -140,7 +140,7 @@
 }
 
 .demon-ataque01 {
-    --sprite-url: url("../sprites/Demon_A_Attack01.png");
+    --sprite-url: url("../sprites/Trigon_A_Attack01.png");
     --sprite-frames: 7;
     --sprite-duracao: 0.5s;
 
@@ -149,7 +149,7 @@
 }
 
 .demon-hurt {
-    --sprite-url: url("../sprites/Demon_A_Hurt.png");
+    --sprite-url: url("../sprites/Trigon_A_Hurt.png");
     --sprite-frames: 4;
     --sprite-duracao: 0.6s;
 
@@ -158,7 +158,7 @@
 }
 
 .demon-death {
-    --sprite-url: url("../sprites/Demon_A_Death.png");
+    --sprite-url: url("../sprites/Trigon_A_Death.png");
     --sprite-frames: 4;
     --sprite-duracao: 0.6s;
 
@@ -203,7 +203,7 @@
 }
 
 .monster-idle {
-    --sprite-url: url("../sprites/Blood_Monster_A_Idle.png");
+    --sprite-url: url("../sprites/Vorax_A_Idle.png");
     --sprite-frames: 6;
     --sprite-duracao: 1s;
 
@@ -212,7 +212,7 @@
 }
 
 .monster-ataque02 {
-    --sprite-url: url("../sprites/Blood Monster_A_Attack02.png");
+    --sprite-url: url("../sprites/Vorax_A_Attack02.png");
     --sprite-frames: 8;
     --sprite-duracao: 0.7s;
 
@@ -221,7 +221,7 @@
 }
 
 .monster-hurt {
-    --sprite-url: url("../sprites/Blood Monster_A_Hurt.png");
+    --sprite-url: url("../sprites/Vorax_A_Hurt.png");
     --sprite-frames: 4;
     --sprite-duracao: 0.6s;
 
@@ -230,7 +230,7 @@
 }
 
 .monster-death {
-    --sprite-url: url("../sprites/Blood Monster_A_Death.png");
+    --sprite-url: url("../sprites/Vorax_A_Death.png");
     --sprite-frames: 4;
     --sprite-duracao: 0.6s;
 

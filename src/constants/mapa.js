@@ -5,13 +5,13 @@ const CONFIG_MAPA = Object.freeze({
     CHANCE_INIMIGO_PARADO: 0.3, // Chance do inimigo permanecer parado em vez de tentar se movimentar
     MAX_FILA_INPUTS: 3,
     EXPIRACAO_INPUT_MS: 300, // ms
-    DELAY_MOVIMENTO_MS: 150
+    DELAY_MOVIMENTO_MS: 150 // ms entre passos
 });
 
 // Caminhos de sprites e texturas estáticas
 const ASSETS_MAPA = Object.freeze({
     SPRITE_PLAYER: "assets/sprites/Soldier_Idle1.png",
-    SPRITE_DEMON:  "assets/sprites/Demon_A_Idle1.png",
+    SPRITE_TRIGON: "assets/sprites/Trigon_A_idle1.png", // Complete aqui assim que for definido a sprite separada de cada personagens.
     OBJECT_TREE:   "assets/sprites/object-tree.png",
     TEXTURE_1:     "assets/sprites/texture.png",
     TEXTURE_2:     "assets/sprites/texture2.png"
@@ -26,6 +26,7 @@ const CORES_REGIOES = Object.freeze({
         3: "#477A3C", // Inimigo (piso)
         4: "#477A3C"  // Jogador (piso)
     }),
+
     Cidade: Object.freeze({
         0: "#858585",
         1: "#D9C65B",
@@ -33,6 +34,7 @@ const CORES_REGIOES = Object.freeze({
         3: "#858585",
         4: "#858585"
     }),
+
     Ruina: Object.freeze({
         0: "#81765D",
         1: "#D9C65B",
@@ -40,6 +42,7 @@ const CORES_REGIOES = Object.freeze({
         3: "#81765D",
         4: "#81765D"
     }),
+
     Montanha: Object.freeze({
         0: "#A6ADB5",
         1: "#D9C65B",

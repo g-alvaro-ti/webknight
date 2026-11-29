@@ -371,7 +371,6 @@ const teclasPressionadas = {};      // timestamp de cada tecla (0 = solta)
 const filaInputs         = [];      // fila pra não perder toques rápidos
 
 let ultimoTempoMovimento = 0;
-const DELAY_MOVIMENTO    = 150;     // ms entre passos
 
 // Diagonal: prioriza a tecla pressionada MAIS RECENTEMENTE
 export function calcularDirecaoSegurada() {
