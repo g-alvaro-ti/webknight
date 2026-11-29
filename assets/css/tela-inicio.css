@@ -167,15 +167,20 @@
 .corredor-monstro {
     --tamanho-corredor: clamp(195px, 24vw, 350px);
 
-    left: -34vw;
-    bottom: calc(var(--tamanho-corredor) * -0.42); /* pés do demônio a 58% do quadro */
+    left: clamp(-380px, -22vw, -200px);
+    bottom: calc(var(--tamanho-corredor) * -0.41);
 
-    background-image: url("../sprites/Demon_A_Idle.png");
-    background-size: calc(var(--tamanho-corredor) * 6) var(--tamanho-corredor);
+    width: var(--tamanho-corredor);
+    height: var(--tamanho-corredor);
+
+    background-image: url("../sprites/Trigon_A_Walk.png");
+    background-repeat: no-repeat;
+    background-size: auto 100%;
     background-position-y: 0;
 
+    /* steps(6) com porcentagem (0% a 100%) exibe perfeitamente os 7 quadros */
     animation:
-        animar-corredor 0.9s steps(6) infinite,
+        animar-corredor 0.55s steps(6) infinite,
         fugir-pela-tela 9s linear infinite;
 }
 

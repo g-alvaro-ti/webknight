@@ -12,6 +12,8 @@ let mensagemSucessoGemini = document.querySelector("#mensagem-sucesso")
 let animacaoGemini = document.querySelector("#animacao-gemini")
 let textoAnimacaoGemini = document.querySelector("#texto-animacao-gemini")
 
+let usarGemini = false; // Flag para definir quando usar a ia ou não mesmo com a chave api importada.
+
 // Impede a geração sem chave: mostra a mensagem de erro abaixo dos botões do modal
 function temChaveCadastrada() {
     if (obterChavesGemini().length > 0) return true;
@@ -181,7 +183,7 @@ async function chamar_gemini(prompt) {
 
                 if(resposta.status == 503 || resposta.status === 429) {
                     console.warn(`Modelo ${modelo} indisponível (${resposta.status}), tentando próximo...`);
-                    ultimoErro = new Error(`Erro HTTP ${resposta.status}: ${detalhe}`);
+                    erro = new Error(`Erro HTTP ${resposta.status}: ${detalhe}`);
                     continue;
                 }
 
@@ -261,6 +263,7 @@ async function gerarMapaPadrao() {
 botaoModalGeminiSim.addEventListener("click", async () => {
     mensagemErroSemChave.hidden = true;
     mensagemSucessoGemini.hidden = true;
+    usarGemini = true
 
     if (!temChaveCadastrada()) return;
 
@@ -302,6 +305,7 @@ botaoModalGeminiSim.addEventListener("click", async () => {
 botaoModalGeminiNao.addEventListener("click", async () => {
     mensagemErroSemChave.hidden = true;
     mensagemSucessoGemini.hidden = true;
+    usarGemini = false;
 
     await gerarMapaPadrao();
 
@@ -349,7 +353,7 @@ function obterProximoCenario(cenarioAtual) {
 export async function solicitarNovoMapa(cenario) {
     const temChave = obterChavesGemini().length > 0;
 
-    if (temChave) {
+    if (temChave && usarGemini) {
         try {
             console.log(`Gerando mapa para: ${cenario}`);
             const prompt = gerar_prompt_mapa([cenario]);
@@ -484,7 +488,8 @@ async function gerarNarrativa({ tipoCenario = "Floresta", descricaoMapa = "", fo
     let regiaoFallback = null;
 
     try {
-        if (forcarFallback) throw new Error("Fallback solicitado.");
+        if (forcarFallback || !usarGemini)
+            throw new Error("Usando narrativa padrão.");
 
         let prompt;
         if (ehChefe)                 prompt = narrativa.gerarPromptChefe({ tipoCenario, descricaoMapa, nomeChefe });
@@ -492,10 +497,14 @@ async function gerarNarrativa({ tipoCenario = "Floresta", descricaoMapa = "", fo
         else                         prompt = narrativa.gerarPromptContinuacao({ tipoCenario, descricaoMapa });
 
         texto = narrativa.limparTexto(await chamar_gemini_texto(prompt));
-        if (!texto) throw new Error("A API retornou uma narrativa vazia.");
+        
+        if (!texto)
+            throw new Error("A API retornou uma narrativa vazia.");
     } catch (erro) {
         console.warn("Narrativa: usando texto de fallback.", erro);
+        
         const fallback = narrativa.obterFallback(ehChefe, tipoCenario, nomeChefe);
+       
         texto = fallback.texto;
         regiaoFallback = fallback.regiao;
         usouFallback = true;

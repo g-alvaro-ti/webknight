@@ -19,8 +19,10 @@ export const CONFIG_GEMINI = Object.freeze({
     URL_BASE: "https://generativelanguage.googleapis.com/v1beta/models",
     MODELOS: Object.freeze([
         "gemini-3.5-flash-lite",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash"
+        "gemini-3.1-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3-flash-preview",
+        "gemini-3.8-flash"
     ]),
     TIMEOUT_MAPA_MS: 15000, // Tempo máximo de espera pela API; passou disso, usa o fallback.
     TIMEOUT_NARRATIVA_MS: 15000, // Tempo máximo de espera pela API; passou disso, usa o fallback.
