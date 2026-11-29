@@ -257,6 +257,9 @@ export function moverJogador(dx, dy) {
 
     jogadorPosicao = { linha: novaLinha, coluna: novaColuna };
 
+    // Se o jogador pisou no item do mapa, ele é coletado
+    verificarColetaItem();
+
     if (typeof tocarSomAndar === "function") tocarSomAndar();
 
     // Todos os inimigos tentam se movimentar após o jogador se mover
@@ -648,4 +651,35 @@ function gerarItem()
     elemento.classList.add("item-mapa");
 
     itemNoMapa = { dadosItem, linha: posicao.linha, coluna: posicao.coluna, elemento };
+}
+
+// Chamada a cada passo do jogador: se ele está em cima do item, coleta
+function verificarColetaItem()
+{
+    if (itemNoMapa === null) return;
+
+    if (itemNoMapa.linha !== jogadorPosicao.linha || itemNoMapa.coluna !== jogadorPosicao.coluna) return;
+
+    coletarItem();
+}
+// Remove o item do mapa e avisa o gancho do inventário
+function coletarItem()
+{
+    const item = itemNoMapa;
+
+
+    //Elimina o item do mapa, evitando que o jogador colete duas vezes.
+    item.elemento.remove(); 
+    itemNoMapa = null;        // 
+
+    aposColetarItem(item.dadosItem);
+}
+
+//Implementar aqui a lógica de guardar o item no inventário.
+//Essa função já é chamada quando o usuário pisa em cima do item
+//Já foi removida do mapa, agora irá faltar apenas implementar guardar no inventário juntamente com seus dados.
+function aposColetarItem(dadosItem)
+{
+    //Adicionar itens no inventário.
+    console.log("Item coletado (falta guardar no inventário):", dadosItem.nome);
 }
