@@ -130,3 +130,11 @@
     outline: 3px solid var(--cor-cinza1);
     border-radius: 5px;
 }
+.item-mapa {
+    --tamanho-item: 60%;
+    width: var(--tamanho-item);
+    height: var(--tamanho-item);
+    top: calc((100% - var(--tamanho-item)) / 2);
+    left: calc((100% - var(--tamanho-item)) / 2);
+    object-fit: contain;
+}

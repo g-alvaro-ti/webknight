@@ -1,13 +1,23 @@
 import {notificarMudancaMapa} from "./painel-jogador.js";
+import { ITENS } from "./constants/itens.js"; 
 import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
 import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, avisarSaidaBloqueada } from "./fases.js";
 
+
 const mapaContainer = document.querySelector(".jogo-mapa-container");
 
+//Constantes para o funcionamento do movimento do jogador.
 let jogadorElemento = null;
 let jogadorPosicao  = { linha: 0, coluna: 0 };
 let direcaoAtual = "baixo";  
 let timerAndar   = null;     
+
+//Constantes para o funcionamento do geramento de itens.
+let itemNoMapa = null;
+let ultimoItemId = null;
+
+
+
 
 // Estado dos inimigos presentes no mapa (posição + elemento do sprite),
 // mantido aqui pra não perder eles a cada tela gerada
@@ -180,6 +190,11 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
             mapaContainer.appendChild(celula);
         }
     }
+
+
+    //Gera o item no mapa.
+    gerarItem();
+
     // Notifica o painel que o mapa foi totalmente gerado,
     // atualizando a região exibida e incrementando o contador de mapas visitados.
     if (typeof notificarMudancaMapa === "function") notificarMudancaMapa(tipo_cenario);
@@ -585,4 +600,52 @@ export function atualizarTelaComNovoMapa(matrizMapa, tipoCenario, novaNarrativa)
     }
 
     console.log(`Novo mapa carregado: ${tipoCenario}`);
+}
+
+//FUNÇÃO PARA SORTEAR UM ITEM. (EVITA REPETIR DO MAPA ANTERIOR).
+function sortear_item()
+{
+    let opcoes = ITENS;
+
+    //Essa parte do código permite que o último item escolhido não se repita
+    if (ITENS.length > 1)
+    {
+        opcoes = ITENS.filter(item => item.id != ultimoItemId);
+    }
+
+    //Essas duas linhas fazem o sorteio aleatório para o proximo item.
+    let posicao = Math.floor(Math.random() * opcoes.length);
+    let item = opcoes[posicao];
+
+    ultimoItemId = item.id;
+
+    return item;
+}
+
+//Função para gerar item no mapa.
+function gerarItem()
+{
+    itemNoMapa = null;
+    const livres = [];
+    //Pega todos os pisos livres.
+    for(let i = 0; i < mapa.length; i++)
+    {
+        for(let j = 0; j < mapa[i].length; j++)
+        {
+            if (mapa[i][j].dataset.tipo != "piso") continue;
+            //Exclui a posição inicial do jogador, pois ele também possui o tipo "piso".
+            if (i == jogadorPosicao.linha && j == jogadorPosicao.coluna) continue;
+            livres.push({linha: i, coluna: j});
+        }
+    }
+
+    if (livres.length === 0) return;
+    const posicao = livres[Math.floor(Math.random() * livres.length)];
+    const dadosItem = sortear_item();
+
+    const elemento = adicionarCamada(mapa[posicao.linha][posicao.coluna], dadosItem.sprite, 2);
+
+    elemento.classList.add("item-mapa");
+
+    itemNoMapa = { dadosItem, linha: posicao.linha, coluna: posicao.coluna, elemento };
 }
