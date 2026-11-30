@@ -168,6 +168,8 @@
     margin-bottom: 24px;
 }
 .item-mapa {
+    animation: item-flutuar 1.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 4px #D9C65B);
     --tamanho-item: 60%;
     width: var(--tamanho-item);
     height: var(--tamanho-item);
@@ -175,3 +177,8 @@
     left: calc((100% - var(--tamanho-item)) / 2);
     object-fit: contain;
 }
+@keyframes item-flutuar {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+}
+.item-coletado { animation: none; transition: transform 0.25s, opacity 0.25s; transform: scale(1.6); opacity: 0; }

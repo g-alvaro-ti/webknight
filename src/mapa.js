@@ -731,9 +731,10 @@ function coletarItem()
     const item = itemNoMapa;
 
     //Elimina o item do mapa, evitando que o jogador colete duas vezes.
-    item.elemento.remove(); 
+   item.elemento.classList.add("item-coletado");
+   setTimeout(() => item.elemento.remove(), 250);
 
-    tocarSomItem(); //Opção melhor, chamar a função que já existe em tocarSom
+    tocarSomItem(); //Opção melhor, chamar a função que já existe em audio.js
     itemNoMapa = null;        // 
 
     aposColetarItem(item.dadosItem);
