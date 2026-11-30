@@ -85,6 +85,16 @@ export class Personagem {
         this.y += dy * this.velocidade;
     }
 
+    /**
+     * Calcula o dano de um ataque básico contra o alvo, considerando metade da defesa dele.
+     *
+     * @param {Personagem} alvo - Personagem alvo do ataque.
+     * @returns {number} Dano calculado (mínimo de 2).
+     */
+    calcularDanoBasico(alvo) {
+        return Math.max(2, Math.round(this.forca - alvo.defesa * 0.5));
+    }
+
     /** Método abstrato para realizar ataques a um alvo especifico. Todas as subclasses que extendem essa classe
      * devem implemetar esse método.
      * 

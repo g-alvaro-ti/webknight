@@ -1,13 +1,16 @@
-import {notificarMudancaMapa, jogador} from "./painel-jogador.js";
+import { notificarMudancaMapa, atualizarPainelJogador, jogador } from "./painel-jogador.js";
 import { ITENS } from "./constants/itens.js"; 
 import { criarItem } from "./classes/Item.js";
 import { iniciarBatalha, EVENTO_BATALHA_ENCERRADA } from "./batalha-ui.js";
 import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
-import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, avisarSaidaBloqueada, faseEhChefe, obterChefeAtual } from "./fases.js";
+import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, 
+    avisarSaidaBloqueada, faseEhChefe, obterChefeAtual, aoVencerBatalha, aoFugirDaBatalha
+} from "./fases.js";
 import { Orc } from "./classes/Orc.js";
 import { Troll } from "./classes/Troll.js";
 import { Vorax } from "./classes/Vorax.js";
 import { Trigon } from "./classes/Trigon.js";
+import { BATALHA_VITORIA, BATALHA_DERROTA, BATALHA_FUGA } from "./constants/batalha.js";
 
 const mapaContainer = document.querySelector(".jogo-mapa-container");
 
@@ -15,7 +18,17 @@ const mapaContainer = document.querySelector(".jogo-mapa-container");
 let jogadorElemento = null;
 let jogadorPosicao  = { linha: 0, coluna: 0 };
 let direcaoAtual = "baixo";  
-let timerAndar   = null;     
+let timerAndar   = null;
+
+// Posição inicial do jogador no mapa atual.
+let posicaoInicialMapa = { linha: 0, coluna: 0 };
+
+// Dados do primeiro mapa, utilizados quando a jornada é reiniciada.
+let matrizPrimeiroMapa = null;
+let regiaoPrimeiroMapa = null;
+
+// Controla se o jogador já recebeu sua primeira recuperação.
+let jogadorJaFoiDerrotado = false;
 
 //Constantes para o funcionamento do geramento de itens.
 let itemNoMapa = null;
@@ -211,6 +224,14 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
         }
     }
 
+    // Guarda o primeiro mapa da jornada.
+    if (!matrizPrimeiroMapa) {
+        matrizPrimeiroMapa = matriz_mapa.map(linha => [...linha]);
+        regiaoPrimeiroMapa = tipo_cenario;
+    }
+
+    // Guarda o ponto inicial do jogador neste mapa.
+    posicaoInicialMapa = { ...jogadorPosicao };
     
     //Gera o item no mapa.
     gerarItem();
@@ -551,8 +572,163 @@ export function removerInimigoNoLocalDoJogador() {
     }
 }
 
-document.addEventListener(EVENTO_BATALHA_ENCERRADA, () => {
-    removerInimigoNoLocalDoJogador();
+// Devolve o jogador ao ponto inicial sem mover ou remover os inimigos.
+function retornarAoPontoInicial() {
+    if (!jogadorElemento) return;
+
+    const celulaAtual = mapa[jogadorPosicao.linha]?.[jogadorPosicao.coluna];
+
+    const celulaInicial = mapa[posicaoInicialMapa.linha]?.[posicaoInicialMapa.coluna];
+
+    if (!celulaInicial) return;
+
+    // Restaura a célula ocupada pelo jogador.
+    if (celulaAtual && celulaAtual !== celulaInicial) {
+        const existeInimigo = inimigos.some(
+            inimigo =>
+                inimigo.linha === jogadorPosicao.linha &&
+                inimigo.coluna === jogadorPosicao.coluna
+        );
+
+        celulaAtual.dataset.tipo = existeInimigo ? "inimigo" : "piso";
+    }
+
+    // Move o sprite do jogador para a posição inicial.
+    jogadorElemento.remove();
+    celulaInicial.appendChild(jogadorElemento);
+
+    celulaInicial.dataset.tipo = "piso";
+
+    jogadorPosicao = { ...posicaoInicialMapa };
+
+    // Limpa movimentos que poderiam ter ficado na fila.
+    filaInputs.length = 0;
+
+    Object.keys(teclasPressionadas).forEach(tecla => {
+        teclasPressionadas[tecla] = 0;
+    });
+}
+
+// Reinicia a jornada após a segunda derrota.
+function reiniciarJornada() {
+    // Remove todos os itens do jogador.
+    jogador.limparInventario();
+
+    // Encerra possíveis buffs.
+    jogador.encerrarBuffs();
+
+    // Recupera a vida para começar uma nova jornada.
+    jogador.vida = jogador.vidaMax;
+
+    // Permite uma nova recuperação na próxima tentativa.
+    jogadorJaFoiDerrotado = false;
+
+    // Recria o primeiro mapa da jornada.
+    if (matrizPrimeiroMapa) {
+        gerarMapa(
+            matrizPrimeiroMapa.map(linha => [...linha]),
+            regiaoPrimeiroMapa
+        );
+    }
+
+    // Atualiza os atributos apresentados no painel.
+    atualizarPainelJogador({
+        vida: {
+            atual: jogador.vida,
+            max: jogador.vidaMax
+        },
+        forca: {
+            atual: jogador.forca,
+            max: jogador.forca
+        },
+        defesa: {
+            atual: jogador.defesa,
+            max: jogador.defesa
+        },
+        velocidade: {
+            atual: jogador.velocidade,
+            max: jogador.velocidade
+        }
+    });
+
+    const aviso = document.querySelector(".jogo-narrativa");
+
+    if (aviso) {
+        aviso.textContent =
+            "GAME OVER! Sua jornada foi reiniciada. Você perdeu todos os itens e voltou ao primeiro mapa.";
+    }
+}
+
+document.addEventListener(EVENTO_BATALHA_ENCERRADA, (evento) => {
+    const resultado = evento.detail?.resultado;
+
+    if (resultado === BATALHA_VITORIA) {
+
+        // Registra a vitória, aplica recompensas e atualiza as fases.
+        aoVencerBatalha(evento.detail?.inimigo);
+
+        // Remove o inimigo derrotado do mapa.
+        removerInimigoNoLocalDoJogador();
+
+    } else if (resultado === BATALHA_FUGA) {
+
+        // Registra a fuga.
+        aoFugirDaBatalha();
+
+        // Retorna ao ponto inicial do mapa.
+        retornarAoPontoInicial();
+
+    } else if (resultado === BATALHA_DERROTA) {
+
+        jogador.encerrarBuffs();
+
+        if (!jogadorJaFoiDerrotado) {
+
+            // PRIMEIRA DERROTA
+            jogadorJaFoiDerrotado = true;
+
+            // O jogador continua com apenas 1 ponto de vida.
+            jogador.vida = 1;
+
+            // Retorna ao início do mapa.
+            retornarAoPontoInicial();
+
+            const narrativa = document.querySelector(".jogo-narrativa");
+
+            if (narrativa) {
+                narrativa.textContent =
+                    "Você foi derrotado, mas conseguiu se recuperar! Voltou ao início do mapa com 1 ponto de vida. Seus itens foram preservados.";
+            }
+
+        } else {
+
+            // SEGUNDA DERROTA: GAME OVER.
+            reiniciarJornada();
+
+        }
+    }
+
+    // Atualiza os atributos exibidos no painel do jogador.
+    atualizarPainelJogador({
+        vida: {
+            atual: jogador.vida,
+            max: jogador.vidaMax
+        },
+        forca: {
+            atual: jogador.forca,
+            max: jogador.forca
+        },
+        defesa: {
+            atual: jogador.defesa,
+            max: jogador.defesa
+        },
+        velocidade: {
+            atual: jogador.velocidade,
+            max: jogador.velocidade
+        }
+    });
+
+    // Libera novamente a movimentação.
     travarMapa(false);
 });
 

@@ -19,5 +19,7 @@ export class Inimigo extends Personagem {
         return this.#experiencia_dropada;
     }
 
-    atacar(alvo) {}
+    atacar(alvo){
+        return this.calcularDanoBasico(alvo);
+    }
 }

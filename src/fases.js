@@ -36,6 +36,15 @@ export function obterFaseAtual() {
     return faseAtual;
 }
 
+// Limpa o estado de chefe quando uma nova jornada começa.
+export function reiniciarFaseAtual() {
+    faseAtual = {
+        ehChefe: false,
+        chefe: null,
+        chefeDerrotado: false
+    };
+}
+
 export function faseEhChefe() {
     return faseAtual.ehChefe;
 }

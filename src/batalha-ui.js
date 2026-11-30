@@ -1,5 +1,9 @@
-import { abrirInventario, EVENTO_ITEM_USADO } from "./inventario.js";
+import { abrirInventario, EVENTO_ITEM_SELECIONADO } from "./inventario.js";
 import { jogador } from "./painel-jogador.js";
+
+import { MotorBatalha } from "./motor-batalha.js";
+import { ACAO_ATACAR, ACAO_DEFENDER, ACAO_FUGIR, 
+    BATALHA_ATIVA, BATALHA_VITORIA, BATALHA_DERROTA, BATALHA_FUGA } from "./constants/batalha.js";
 
 export const EVENTO_BATALHA_ENCERRADA = "webknight:batalha-encerrada";
 
@@ -8,6 +12,9 @@ let podeUsarItem = true;
 
 // Inimigo do encontro atual, usado como alvo dos itens e para renderizar a batalha.
 let inimigoAtual = null;
+
+// Variável responsável de chamar os métodos das batalhas. (Guarda o motor da batalha atual)
+let motorAtual = null;
 
 // Catálogo das classes de animação (sprites.css) por entidade
 // Cada animação específica é acessada digitando CAVALEIRO.IDLE, por exemplo
@@ -61,30 +68,52 @@ const SPRITES_POR_CLASSE_IDLE = Object.freeze({
     [MONSTER.IDLE]: MONSTER
 });
 
+function esperar(tempo){
+    return new Promise(resolve => setTimeout(resolve, tempo));
+}
+
 function obterSpritesInimigo(inimigo = inimigoAtual) {
     return SPRITES_POR_CLASSE_IDLE[inimigo?.classeSprite] ?? DEMON;
 }
 
 /**
- * Executa a animação do jogador atacando e o inimigo atual sofrendo dano.
+ * Executa a animação do jogador atacando e, caso não haja esquiva, o inimigo sofrendo dano.
  * @param {Inimigo} [inimigo=inimigoAtual] - Instância do inimigo na batalha.
+ * @param {boolean} [esquivou=false] - Indica se o inimigo esquivou do ataque.
  * @returns {Promise<void>}
  */
-export async function animarAtaqueJogador(inimigo = inimigoAtual) {
+export async function animarAtaqueJogador(inimigo = inimigoAtual, esquivou = false) {
     const spritesInimigo = obterSpritesInimigo(inimigo);
     await tocarSpriteBatalhaUmaVez("jogador", CAVALEIRO.ATAQUE);
-    await tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.HURT);
+    if (!esquivou) {
+        await tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.HURT);
+    }
 }
 
 /**
- * Executa a animação do inimigo atual atacando e o jogador sofrendo dano.
+ * Executa a animação do inimigo atual atacando e, caso não haja esquiva, o jogador sofrendo dano.
  * @param {Inimigo} [inimigo=inimigoAtual] - Instância do inimigo na batalha.
+ * @param {boolean} [esquivou=false] - Indica se o jogador esquivou do ataque.
  * @returns {Promise<void>}
  */
-export async function animarAtaqueInimigo(inimigo = inimigoAtual) {
+export async function animarAtaqueInimigo(inimigo = inimigoAtual, esquivou = false) {
     const spritesInimigo = obterSpritesInimigo(inimigo);
     await tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.ATAQUE);
-    await tocarSpriteBatalhaUmaVez("jogador", CAVALEIRO.HURT);
+    if (!esquivou) {
+        await tocarSpriteBatalhaUmaVez("jogador", CAVALEIRO.HURT);
+    }
+}
+
+async function executarContraAtaqueUI(ataqueInimigo, prefixo) {
+    if (!ataqueInimigo?.executou) return;
+
+    const esquivou = Boolean(ataqueInimigo.esquivou);
+    const mensagem = esquivou
+        ? `${prefixo}, mas você esquivou!`
+        : `${prefixo} e causou ${ataqueInimigo.dano} de dano!`;
+
+    exibirMensagemBatalha(mensagem);
+    await animarAtaqueInimigo(inimigoAtual, esquivou);
 }
 
 /**
@@ -109,35 +138,150 @@ export function animarMorteInimigo(inimigo = inimigoAtual) {
 // Temporário:  Possui apenas o comportamento básico de animação/fuga até a Pessoa 5
 //              implementar a lógica completa da batalha em batalha.js.
 async function aoClicarAtacar() {
-    console.log("Botão ATACAR acionado.");
+    if (!motorAtual || motorAtual.estado !== BATALHA_ATIVA) return;
+
     alternarBotoesBatalha(false);
-    try {
-        await animarAtaqueJogador();
-    } finally {
-        if (inimigoAtual) alternarBotoesBatalha(true);
+
+    const resultado = motorAtual.executarTurno(ACAO_ATACAR);
+
+    if (!resultado.executou) {
+        exibirMensagemBatalha("Não foi possível executar o ataque.");
+        alternarBotoesBatalha(true);
+        return;
     }
+
+    const { dano, esquivou } = resultado.resultadoJogador;
+
+    exibirMensagemBatalha(
+        esquivou
+            ? `${inimigoAtual.nome} esquivou do seu ataque!`
+            : `Você atacou ${inimigoAtual.nome} e causou ${dano} de dano!`
+    );
+
+    // Anima o ataque do jogador
+    await animarAtaqueJogador(inimigoAtual, esquivou);
+
+    atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
+
+    // Se o inimigo morreu, ele não revida
+    if (resultado.estado === BATALHA_VITORIA) {
+        exibirMensagemBatalha(`${inimigoAtual.nome} foi derrotado!`);
+
+        await animarMorteInimigo();
+
+        encerrarBatalha(BATALHA_VITORIA);
+        return;
+    }
+
+    // Anima o contra-ataque do inimigo
+    await executarContraAtaqueUI(resultado.ataqueInimigo, `${inimigoAtual.nome} contra-atacou`);
+
+    atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+
+    // Verifica se o jogador morreu
+    if (resultado.estado === BATALHA_DERROTA) {
+        exibirMensagemBatalha("Você foi derrotado!");
+
+        await animarMorteJogador();
+
+        encerrarBatalha(BATALHA_DERROTA);
+        return;
+    }
+
+    alternarBotoesBatalha(true);
 }
 
 async function aoClicarDefender() {
-    console.log("Botão DEFENDER acionado.");
+    if (!motorAtual || motorAtual.estado !== BATALHA_ATIVA) return;
+
     alternarBotoesBatalha(false);
-    try {
-        await animarAtaqueInimigo();
-    } finally {
-        if (inimigoAtual) alternarBotoesBatalha(true);
+
+    const resultado = motorAtual.executarTurno(ACAO_DEFENDER);
+
+    if (!resultado.executou) {
+        exibirMensagemBatalha("Não foi possível defender.");
+        alternarBotoesBatalha(true);
+        return;
     }
+
+    const esquivou = Boolean(resultado.ataqueInimigo?.esquivou);
+    const dano = resultado.ataqueInimigo.dano;
+
+    exibirMensagemBatalha(
+        esquivou
+            ? `Você se defendeu e esquivou do ataque de ${inimigoAtual.nome}!`
+            : `Você se defendeu! Recebeu ${dano} de dano.`
+    );
+
+    await animarAtaqueInimigo(inimigoAtual, esquivou);
+
+    atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+    atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
+
+    if (resultado.estado === BATALHA_DERROTA) {
+        exibirMensagemBatalha("Você foi derrotado!");
+
+        await animarMorteJogador();
+
+        encerrarBatalha(BATALHA_DERROTA);
+        return;
+    }
+
+    alternarBotoesBatalha(true);
 }
 
 async function aoClicarItem() {
+    if (!motorAtual || motorAtual.estado !== BATALHA_ATIVA) return;
     console.log("Botão ITEM acionado.");
-    abrirInventario(inimigoAtual, true);
+    abrirInventario(true);
 }
 
 async function aoClicarFugir() {
-    console.log("Botão FUGIR acionado.");
+    if (!motorAtual || motorAtual.estado !== BATALHA_ATIVA) return;
+
     alternarBotoesBatalha(false);
-    if (typeof tocarSomCorrer === "function") tocarSomCorrer();
-    encerrarBatalha();
+
+    const resultado = motorAtual.executarTurno(ACAO_FUGIR);
+
+    if (!resultado.executou) {
+        exibirMensagemBatalha(
+            resultado.resultadoJogador?.motivo || "Não foi possível fugir."
+        );
+
+        alternarBotoesBatalha(true);
+        return;
+    }
+
+    // Fuga bem-sucedida
+    if (resultado.estado === BATALHA_FUGA) {
+        exibirMensagemBatalha("Você conseguiu fugir!");
+
+        if (typeof tocarSomCorrer === "function") {
+            tocarSomCorrer();
+        }
+
+        encerrarBatalha(BATALHA_FUGA);
+        return;
+    }
+
+    // Fuga fracassada: o inimigo ataca
+    await executarContraAtaqueUI(
+        resultado.ataqueInimigo,
+        `Você não conseguiu fugir! ${inimigoAtual.nome} atacou`
+    );
+
+    atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+
+    if (resultado.estado === BATALHA_DERROTA) {
+        exibirMensagemBatalha("Você foi derrotado!");
+
+        await animarMorteJogador();
+
+        encerrarBatalha(BATALHA_DERROTA);
+        return;
+    }
+
+    alternarBotoesBatalha(true);
 }
 
 /**
@@ -177,8 +321,8 @@ export function prepararTelaBatalha(inimigo = inimigoAtual) {
 
     exibirMensagemBatalha(`${inimigo.nome} bloqueia o seu caminho! Escolha uma ação para este turno.`);
 
-    permitirFuga(true);
-    permitirUsarItem(true);
+    permitirFuga(!inimigo.ehChefe);
+    permitirUsarItem(jogador.inventario.length > 0);
     alternarBotoesBatalha(true);
 }
 
@@ -190,28 +334,50 @@ export function iniciarBatalha(inimigo) {
     if (!inimigo) return;
 
     definirInimigoBatalha(inimigo);
+
+    motorAtual = new MotorBatalha(jogador, inimigo);
+
     prepararTelaBatalha(inimigo);
 
     exibirJogo(true);
     exibirBatalhaTurno(false);
+
     window.scrollTo(0, 0);
 }
 
 /**
  * Encerra a batalha atual, retorna à tela do mapa e notifica o encerramento.
  */
-export function encerrarBatalha() {
+export async function encerrarBatalha(resultado = BATALHA_FUGA) {
     const overlayInventario = document.getElementById("inventario-overlay");
+
     if (overlayInventario) {
         overlayInventario.classList.remove("inventario-visivel");
     }
 
-    definirInimigoBatalha(null);
+    // Dá um tempo para sair da tela de batalha.
+    await esperar(2000);
 
     exibirBatalhaTurno(true);
     exibirJogo(false);
 
-    document.dispatchEvent(new CustomEvent(EVENTO_BATALHA_ENCERRADA));
+    // Ao perder, encerra os buffs.
+    // Vitória e fuga são tratadas pelo mapa/fases.
+    if (resultado === BATALHA_DERROTA) {
+        jogador.encerrarBuffs();
+    }
+
+    document.dispatchEvent(
+        new CustomEvent(EVENTO_BATALHA_ENCERRADA, {
+            detail: {
+                resultado,
+                inimigo: inimigoAtual
+            }
+        })
+    );
+
+    definirInimigoBatalha(null);
+    motorAtual = null;
 }
 
 /**
@@ -306,8 +472,8 @@ export function permitirFuga(permitido) {
 export function permitirUsarItem(permitido) {
     podeUsarItem = Boolean(permitido);
     const botaoItem = document.querySelector("#tela-batalha .batalha-btn-item");
-    if (botaoItem && !podeUsarItem) {
-        botaoItem.disabled = true;
+    if (botaoItem) {
+        botaoItem.disabled = !podeUsarItem;
     }
 }
 
@@ -349,12 +515,61 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Mostra na caixa de texto da batalha o efeito do item usado no inventário e atualiza as barras de vida
-    document.addEventListener(EVENTO_ITEM_USADO, (evento) => {
-        exibirMensagemBatalha(evento.detail.mensagem);
-        atualizarVidaJogador(jogador.vida, jogador.vidaMax);
-        if (inimigoAtual) {
-            atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
+    // Recebe o item selecionado e deixa o motor executar seu efeito e o turno.
+    document.addEventListener(EVENTO_ITEM_SELECIONADO, async (evento) => {
+        if (!motorAtual || motorAtual.estado !== BATALHA_ATIVA) return;
+
+        alternarBotoesBatalha(false);
+
+        const overlayInventario = document.getElementById("inventario-overlay");
+
+        if (overlayInventario) {
+            overlayInventario.classList.remove("inventario-visivel");
         }
+
+        const resultado = motorAtual.executarTurnoItem(evento.detail?.item);
+
+        if (!resultado.executou) {
+            exibirMensagemBatalha(
+                resultado.motivo || "Não foi possível usar o item."
+            );
+
+            alternarBotoesBatalha(true);
+            return;
+        }
+
+        exibirMensagemBatalha(resultado.mensagemItem);
+
+        permitirUsarItem(jogador.inventario.length > 0);
+
+        atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+        atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
+
+        // Verifica se o item derrotou o inimigo.
+        if (resultado.estado === BATALHA_VITORIA) {
+            exibirMensagemBatalha(`${inimigoAtual.nome} foi derrotado!`);
+
+            await animarMorteInimigo();
+
+            encerrarBatalha(BATALHA_VITORIA);
+            return;
+        }
+
+        // Anima o contra-ataque.
+        await executarContraAtaqueUI(resultado.ataqueInimigo, `${inimigoAtual.nome} atacou`);
+
+        atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+
+        // Verifica se o jogador foi derrotado.
+        if (resultado.estado === BATALHA_DERROTA) {
+            exibirMensagemBatalha("Você foi derrotado!");
+
+            await animarMorteJogador();
+
+            encerrarBatalha(BATALHA_DERROTA);
+            return;
+        }
+
+        alternarBotoesBatalha(true);
     });
 });

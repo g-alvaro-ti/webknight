@@ -109,6 +109,14 @@ export class Jogador extends Personagem {
     }
 
     /**
+     * Remove todos os itens do inventário.
+     * Usado quando o jogador perde a segunda batalha.
+     */
+    limparInventario() {
+        this.#inventario = [];
+    }
+
+    /**
      * Usa um item do inventário e o consome quando o efeito é aplicado.
      *
      * @param {Item} item - Item do inventário a ser usado.
@@ -162,5 +170,9 @@ export class Jogador extends Personagem {
         const id = idsDisponiveis[Math.floor(Math.random() * idsDisponiveis.length)];
 
         return this.adicionarItem(criarItem(id));
+    }
+
+    atacar(alvo){
+        return this.calcularDanoBasico(alvo);
     }
 }

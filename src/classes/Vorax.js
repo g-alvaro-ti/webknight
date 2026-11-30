@@ -6,8 +6,4 @@ export class Vorax extends Inimigo {
         this.classeSprite = "monster-idle";
     }
 
-    atacar(alvo) {
-        console.log(`${this.nome} está tentando engolir ${alvo.nome}`);
-    }
-
 }

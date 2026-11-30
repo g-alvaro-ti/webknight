@@ -11,10 +11,7 @@ import { jogador } from "./painel-jogador.js";
 const INVENTARIO_MINIMO_SLOTS = 21;
 
 /** Evento disparado quando um item é usado, para a batalha exibir a mensagem. */
-export const EVENTO_ITEM_USADO = "webknight:item-usado";
-
-// Inimigo da batalha atual, usado como alvo dos itens de ataque.
-let inimigoAlvo = null;
+export const EVENTO_ITEM_SELECIONADO = "webknight:item-selecionado";
 
 // Os itens são de uso exclusivo em batalha, então o inventário só libera o uso quando ela está ativa.
 let emBatalha = false;
@@ -126,11 +123,10 @@ function criarOverlayInventario() {
  * @param {Inimigo|null} [inimigo=null] - Inimigo da batalha atual, alvo dos itens de ataque.
  * @param {boolean} [batalhaAtiva=false] - Libera o uso dos itens, que são exclusivos de batalha.
  */
-export function abrirInventario(inimigo = null, batalhaAtiva = false) {
+export function abrirInventario(batalhaAtiva = false) {
     const overlay = document.getElementById("inventario-overlay");
     if (!overlay) return;
 
-    inimigoAlvo = inimigo;
     emBatalha = batalhaAtiva;
     atualizarGridInventario();
 
@@ -222,16 +218,13 @@ function usarItemDoInventario(item) {
         return;
     }
 
-    const mensagem = jogador.usarItem(item, inimigoAlvo);
-
-    if (!mensagem) {
-        exibirMensagemInventario("Este item não pode ser usado agora.");
-        return;
-    }
-
-    exibirMensagemInventario(mensagem);
-    document.dispatchEvent(new CustomEvent(EVENTO_ITEM_USADO, { detail: { item, mensagem } }));
-    atualizarGridInventario();
+    // Informa à interface qual item foi selecionado.
+    // A aplicação do efeito e o consumo ficam por conta do MotorBatalha.
+    document.dispatchEvent(
+        new CustomEvent(EVENTO_ITEM_SELECIONADO, {
+            detail: { item }
+        })
+    );
 }
 
 function exibirMensagemInventario(texto) {
