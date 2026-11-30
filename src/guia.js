@@ -42,19 +42,23 @@ function atualizar_guia() {
         const indice_inimigo = pagina_atual - 2;
         const inimigo = inimigos_list[indice_inimigo];
         const caminho_sprite = inimigo.sprite.replace("../", "./");
+        const frames = inimigo.frames || 1;
+        const estilo_sprite = frames > 1
+            ? `background-image: url('${caminho_sprite}'); background-size: ${frames * 350}px 350px; background-position: -157px center;`
+            : `background-image: url('${caminho_sprite}');`;
 
         container_inimigo.innerHTML = `
             <h2>${inimigo.nome}</h2>
             
             <div class="detalhe-inimigo">
-                <div class="sprite" style="background-image: url('${caminho_sprite}');"></div>
+                <div class="sprite" style="${estilo_sprite}"></div>
                 <div>
                     <h4 class="informacoes-inimigo">${inimigo.descricao}</h4>
                     <div class="estatisticas">
                         <span>- Vida: ${inimigo.vida}</span>
                         <span>- Força: ${inimigo.forca}</span>
-                        <span>- Ataque: ${inimigo.ataque}</span>
                         <span>- Defesa: ${inimigo.defesa}</span>
+                        <span>- Velocidade: ${inimigo.velocidade}</span>
                     </div>
                 </div>
             </div>

@@ -26,6 +26,13 @@ const ORC = Object.freeze({
     DEATH: "orc-death"
 });
 
+const TROLL = Object.freeze({
+    IDLE: "troll-idle",
+    ATAQUE: "troll-ataque01",
+    HURT: "troll-hurt",
+    DEATH: "troll-death"
+});
+
 const MONSTER = Object.freeze({
     IDLE: "monster-idle",
     ATAQUE: "monster-ataque02",
@@ -37,6 +44,7 @@ const SPRITES_BATALHA = Object.freeze({
     CAVALEIRO,
     DEMON,
     ORC,
+    TROLL,
     MONSTER
 });
 

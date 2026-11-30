@@ -55,7 +55,7 @@ const CORES_REGIOES = Object.freeze({
 // Mapeamento de classe CSS do sprite por região
 const INIMIGOS_REGIOES = Object.freeze({
     Floresta: "orc-idle",
-    Cidade:   "orc-idle",
+    Cidade:   "troll-idle",
     Ruina:    "monster-idle",
     Montanha: "demon-idle"
 });

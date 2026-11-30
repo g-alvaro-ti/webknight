@@ -2,7 +2,8 @@ import {notificarMudancaMapa} from "./painel-jogador.js";
 import { ITENS } from "./constants/itens.js"; 
 import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
 import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, avisarSaidaBloqueada, faseEhChefe, obterChefeAtual } from "./fases.js";
-import { Inimigo } from "./classes/Inimigo.js";
+import { Orc } from "./classes/Orc.js";
+import { Troll } from "./classes/Troll.js";
 import { Vorax } from "./classes/Vorax.js";
 import { Trigon } from "./classes/Trigon.js";
 
@@ -23,8 +24,8 @@ let ultimoItemId = null;
 const inimigos = [];
 
 const INIMIGO_POR_REGIAO = Object.freeze({
-    Floresta: () => new Inimigo("Orc", 50, 12, 8, 25, "comum", 20),
-    Cidade:   () => new Inimigo("Orc", 50, 12, 8, 25, "comum", 20),
+    Floresta: () => new Orc(),
+    Cidade:   () => new Troll(),
     Ruina:    () => new Vorax(),
     Montanha: () => new Trigon()
 });
@@ -175,6 +176,7 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
                     celula.dataset.tipo = "inimigo"
 
                     const spriteInimigo = adicionarSpriteAnimado(celula, classeInimigo, 2)
+                    const instancia = criarInimigoDoBioma(tipo_cenario);
 
                     // Guarda o inimigo com sua posição e elemento,
                     // pra poder movimentá-lo sem recriar o sprite depois
@@ -182,7 +184,8 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
                         linha: i,
                         coluna: j,
                         elemento: spriteInimigo,
-                        instancia: criarInimigoDoBioma(tipo_cenario)
+                        instancia,
+                        classeSprite: instancia?.classeSprite || classeInimigo
                     });
 
                     break;
