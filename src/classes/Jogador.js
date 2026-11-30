@@ -21,7 +21,7 @@ export class Jogador extends Personagem {
         super(nome, vida, forca, defesa, velocidade);
         this.#nivel = nivel;
         this.#experiencia_atual = experiencia_atual;
-        this.#experiencia_atual = 100;
+        this.#max_experiencia= 100;
         // Poção de cura inicial para testar o inventário desde a primeira batalha.
         this.#inventario = [criarItem("porcao-cura")];
         this.#buffs = [];
@@ -52,6 +52,7 @@ export class Jogador extends Personagem {
 
     verifica_nivel(){
         if(this.#experiencia_atual > this.#max_experiencia){
+            
             return true;
         }else{
             return false;
@@ -74,7 +75,37 @@ export class Jogador extends Personagem {
         }
         this[atributo_aumentado] +=quantidade_aumentada;
     }
-
+    get max_experiencia() {
+        return this.#max_experiencia;
+    }
+     /**
+     * Adiciona experiência ao jogador e verifica automaticamente
+     * se ele pode subir de nível.
+     *
+     * @param {number} quantidade - Quantidade de experiência recebida.
+     * @returns {number} Quantidade de níveis conquistados.
+     */
+    ganharExperiencia(quantidade) {
+        if (typeof quantidade !== "number" || quantidade <= 0) {
+            return 0;
+        }
+    
+        this.#experiencia_atual += quantidade;
+    
+        let niveisConquistados = 0;
+    
+        while (this.#experiencia_atual >= this.#max_experiencia) {
+            this.#experiencia_atual -= this.#max_experiencia;
+    
+            this.#nivel++;
+            niveisConquistados++;
+    
+            // Aumenta a experiência necessária para o próximo nível.
+            this.#max_experiencia = Math.ceil(this.#max_experiencia * 1.5);
+        }
+    
+        return niveisConquistados;
+    }
     /** Itens guardados no inventário, do primeiro ao último coletado. */
     get inventario() {
         return [...this.#inventario];
