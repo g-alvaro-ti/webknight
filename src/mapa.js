@@ -1,7 +1,7 @@
 import {notificarMudancaMapa, jogador} from "./painel-jogador.js";
 import { ITENS } from "./constants/itens.js"; 
 import { criarItem } from "./classes/Item.js";
-import { definirInimigoBatalha } from "./batalha-ui.js";
+import { iniciarBatalha, EVENTO_BATALHA_ENCERRADA } from "./batalha-ui.js";
 import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
 import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, avisarSaidaBloqueada, faseEhChefe, obterChefeAtual } from "./fases.js";
 import { Orc } from "./classes/Orc.js";
@@ -533,8 +533,31 @@ export function travarMapa(estado) {
     carregandoMapa = estado;
 }
 
+// Remove do mapa o inimigo que estava na mesma célula do jogador ao encerrar a batalha
+export function removerInimigoNoLocalDoJogador() {
+    const { linha, coluna } = jogadorPosicao;
+    const indice = inimigos.findIndex(
+        (inimigo) => inimigo.linha === linha && inimigo.coluna === coluna
+    );
+
+    if (indice !== -1) {
+        const [inimigoRemovido] = inimigos.splice(indice, 1);
+        inimigoRemovido.elemento?.remove();
+    }
+
+    const celula = mapa[linha]?.[coluna];
+    if (celula && celula.dataset.tipo === "inimigo") {
+        celula.dataset.tipo = "piso";
+    }
+}
+
+document.addEventListener(EVENTO_BATALHA_ENCERRADA, () => {
+    removerInimigoNoLocalDoJogador();
+    travarMapa(false);
+});
+
 // 1. Detectar quando o jogador entra em uma célula com inimigo
-// 2. Busca a instância correspondente no array `inimigos` e repassa para a batalha (quando disponível)
+// 2. Busca a instância correspondente no array `inimigos` e inicia a batalha passando-a como parâmetro
 export function detectarEncontroInimigo(linha, coluna, celula) {
     const inimigoNoMapa = inimigos.find(
         (inimigo) => inimigo.linha === linha && inimigo.coluna === coluna
@@ -544,8 +567,14 @@ export function detectarEncontroInimigo(linha, coluna, celula) {
     if (typeof tocarSomInimigo === "function") tocarSomInimigo();
 
     if (inimigoNoMapa) {
-        // Entrega o inimigo do encontro para a batalha usar como alvo dos itens
-        definirInimigoBatalha(inimigoNoMapa.instancia);
+        travarMapa(true);
+        filaInputs.length = 0;
+        Object.keys(teclasPressionadas).forEach((tecla) => {
+            teclasPressionadas[tecla] = 0;
+        });
+
+        // Entrega a instância do inimigo do encontro para iniciar a batalha
+        iniciarBatalha(inimigoNoMapa.instancia);
     }
 
     return inimigoNoMapa;
