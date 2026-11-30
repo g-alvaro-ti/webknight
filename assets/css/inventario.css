@@ -164,6 +164,24 @@
     border-color: var(--cor-cinza2);
 }
 
+/* Imagem do item dentro do slot */
+.inventario-slot-item {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* Mensagem do último item usado */
+.inventario-mensagem {
+    font-size: clamp(0.48rem, 0.8vw, 0.62rem);
+    color: var(--cor-cinza2);
+    text-align: center;
+    line-height: 1.5;
+    border-top: 1px solid var(--cor-cinza1);
+    padding-top: 6px;
+}
+
 /* Ícone placeholder do slot vazio */
 .inventario-slot-vazio {
     width: 40%;

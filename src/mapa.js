@@ -1,5 +1,7 @@
-import {notificarMudancaMapa} from "./painel-jogador.js";
+import {notificarMudancaMapa, jogador} from "./painel-jogador.js";
 import { ITENS } from "./constants/itens.js"; 
+import { criarItem } from "./classes/Item.js";
+import { definirInimigoBatalha } from "./batalha-ui.js";
 import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
 import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, avisarSaidaBloqueada, faseEhChefe, obterChefeAtual } from "./fases.js";
 import { Orc } from "./classes/Orc.js";
@@ -542,8 +544,8 @@ export function detectarEncontroInimigo(linha, coluna, celula) {
     if (typeof tocarSomInimigo === "function") tocarSomInimigo();
 
     if (inimigoNoMapa) {
-        // Para quando tiver a função de iniciar uma batalha
-        // iniciarBatalha(inimigoNoMapa);
+        // Entrega o inimigo do encontro para a batalha usar como alvo dos itens
+        definirInimigoBatalha(inimigoNoMapa.instancia);
     }
 
     return inimigoNoMapa;
@@ -710,13 +712,14 @@ function coletarItem()
     aposColetarItem(item.dadosItem);
 }
 
-//Implementar aqui a lógica de guardar o item no inventário.
-//Essa função já é chamada quando o usuário pisa em cima do item
-//Já foi removida do mapa, agora irá faltar apenas implementar guardar no inventário juntamente com seus dados.
+// Guarda o item coletado no inventário do jogador.
 function aposColetarItem(dadosItem)
 {
-    //Adicionar itens no inventário.
-    console.log("Item coletado (falta guardar no inventário):", dadosItem.nome);
+    const item = criarItem(dadosItem.id);
+
+    jogador.adicionarItem(item);
+
+    console.log("Item coletado:", item.nome);
 }
 
 

@@ -14,6 +14,7 @@
 import { Chefe } from "./classes/Chefe.js";
 import { obterNarrativa } from "./prompt.js";
 import { fimDeJogo } from "./fim-de-jogo.js";
+import { jogador } from "./painel-jogador.js";
 
 // Deixe false enquanto a batalha não estiver pronta: sem ela o chefe não pode ser derrotado
 // e a saída do mapa ficaria bloqueada para sempre.
@@ -172,6 +173,10 @@ export function aoVencerBatalha(inimigo) {
     const narrativa = obterNarrativa();
     narrativa?.registrarBatalhaVencida();
 
+    jogador.encerrarBuffs();
+
+    const itemDropado = jogador.sortearDrop(inimigo);
+
     if (inimigo?.ehChefe) {
         narrativa?.registrarChefeDerrotado();
         faseAtual.chefeDerrotado = true;
@@ -180,12 +185,15 @@ export function aoVencerBatalha(inimigo) {
         mostrarAviso("CHEFE DERROTADO! A saída está livre.", 3500);
     } else {
         narrativa?.registrarInimigoDerrotado();
+
+        if (itemDropado) mostrarAviso(`${itemDropado.nome} foi para o inventário.`);
     }
 }
 
 // O jogador fugiu da batalha.
 export function aoFugirDaBatalha() {
     obterNarrativa()?.registrarBatalhaFugida();
+    jogador.encerrarBuffs();
 }
 
 // ------------------------------------------------------------

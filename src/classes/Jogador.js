@@ -1,16 +1,30 @@
 import { Personagem } from "./Personagem.js";
+import { criarItem, IDS_ITENS } from "./Item.js";
+
+// Chance de um inimigo comum derrubar um item; chefes sempre derrubam.
+const CHANCE_DROP_INIMIGO_COMUM = 0.5;
+
+// A poção de cura maior é exclusiva dos chefes, ficando de fora dos drops comuns.
+const DROPS_COMUNS = Object.freeze(
+    IDS_ITENS.filter((id) => id !== "porcao-cura-maior")
+);
 
 export class Jogador extends Personagem {
     // Atributo privado para segurança.
     #nivel;
     #experiencia_atual;
     #max_experiencia;
+    #inventario;
+    #buffs;
 
     constructor(nome, vida, forca, defesa, velocidade, nivel = 1,experiencia_atual = 0) {
         super(nome, vida, forca, defesa, velocidade);
         this.#nivel = nivel;
         this.#experiencia_atual = experiencia_atual;
         this.#experiencia_atual = 100;
+        // Poção de cura inicial para testar o inventário desde a primeira batalha.
+        this.#inventario = [criarItem("porcao-cura")];
+        this.#buffs = [];
     }
 
     get nivel() {
@@ -59,5 +73,94 @@ export class Jogador extends Personagem {
             return;
         }
         this[atributo_aumentado] +=quantidade_aumentada;
+    }
+
+    /** Itens guardados no inventário, do primeiro ao último coletado. */
+    get inventario() {
+        return [...this.#inventario];
+    }
+
+    /**
+     * Guarda um item no inventário.
+     *
+     * @param {Item} item - Item a ser adicionado.
+     * @returns {Item} O próprio item adicionado.
+     */
+    adicionarItem(item) {
+        this.#inventario.push(item);
+        return item;
+    }
+
+    /**
+     * Remove um item do inventário, pelo próprio item ou pelo id.
+     *
+     * @param {Item|string} itemOuId - Item ou id a ser removido.
+     * @returns {boolean} `true` quando o item existia no inventário.
+     */
+    removerItem(itemOuId) {
+        const indice = this.#inventario.findIndex(
+            (item) => item === itemOuId || item.id === itemOuId
+        );
+
+        if (indice === -1) return false;
+
+        this.#inventario.splice(indice, 1);
+        return true;
+    }
+
+    /**
+     * Usa um item do inventário e o consome quando o efeito é aplicado.
+     *
+     * @param {Item} item - Item do inventário a ser usado.
+     * @param {Inimigo} [inimigo] - Alvo dos itens de ataque.
+     * @returns {string} Mensagem do efeito aplicado, ou string vazia se o item não foi usado.
+     */
+    usarItem(item, inimigo) {
+        if (!this.#inventario.includes(item)) return "";
+
+        const mensagem = item.usar(this, inimigo);
+
+        if (!mensagem) return "";
+
+        this.removerItem(item);
+        return mensagem;
+    }
+
+    /**
+     * Aplica um buff, somando o valor ao atributo até o fim da batalha atual.
+     *
+     * @param {string} atributo - Nome do atributo afetado (forca, defesa ou velocidade).
+     * @param {number} quantidade - Valor somado ao atributo.
+     */
+    aplicarBuff(atributo, quantidade) {
+        this[atributo] += quantidade;
+        this.#buffs.push({ atributo, quantidade });
+    }
+
+    /** Desfaz todos os buffs ativos, devolvendo os atributos ao valor original ao fim da batalha. */
+    encerrarBuffs() {
+        for (const buff of this.#buffs) {
+            this[buff.atributo] -= buff.quantidade;
+        }
+
+        this.#buffs = [];
+    }
+
+    /**
+     * Sorteia um item ao vencer uma batalha e guarda no inventário.
+     * Inimigos comuns podem não derrubar nada; chefes sempre derrubam.
+     *
+     * @param {Inimigo} [inimigo] - Inimigo derrotado na batalha.
+     * @returns {Item|null} Item sorteado, ou `null` quando não houve drop.
+     */
+    sortearDrop(inimigo) {
+        const ehChefe = Boolean(inimigo?.ehChefe);
+
+        if (!ehChefe && Math.random() >= CHANCE_DROP_INIMIGO_COMUM) return null;
+
+        const idsDisponiveis = ehChefe ? IDS_ITENS : DROPS_COMUNS;
+        const id = idsDisponiveis[Math.floor(Math.random() * idsDisponiveis.length)];
+
+        return this.adicionarItem(criarItem(id));
     }
 }

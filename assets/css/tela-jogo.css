@@ -16,6 +16,41 @@
     overflow: hidden;
 }
 
+/* Botão de voltar para o menu, ancorado no canto superior esquerdo */
+.jogo-btn-voltar {
+    position: absolute;
+    top: clamp(8px, 1.5vw, 20px);
+    left: clamp(8px, 1.5vw, 20px);
+    z-index: 20;
+
+    cursor: pointer;
+
+    font-family: 'Silkscreen', monospace;
+    font-size: clamp(0.5rem, 0.8vw, 0.65rem);
+    font-weight: bold;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-decoration: none;
+    text-shadow: 0px 1px rgba(255, 0, 0, 0.6);
+
+    background-color: var(--cor-escuro2);
+    border: 3px solid var(--cor-cinza2);
+    outline: 3px solid var(--cor-cinza1);
+    border-radius: 5px;
+    box-shadow: 0px 5px var(--cor-cinza1);
+    padding: clamp(6px, 0.9vh, 10px) clamp(8px, 1vw, 14px);
+
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.jogo-btn-voltar:hover {
+    background-color: var(--cor-vermelho);
+}
+.jogo-btn-voltar:active {
+    transform: translateY(2px);
+    box-shadow: 0px 3px var(--cor-cinza1);
+}
+
 /* Imagem de fundo com blur */
 #tela-jogo::before {
     content: "";
@@ -129,6 +164,8 @@
     border: 3px var(--cor-cinza2) solid;
     outline: 3px solid var(--cor-cinza1);
     border-radius: 5px;
+
+    margin-bottom: 24px;
 }
 .item-mapa {
     --tamanho-item: 60%;

@@ -6,6 +6,7 @@ Desktop.ini
 # Editores
 .vscode/
 .idea/
+.freebuff/
 
 # Segredos (chave API e credenciais)
 .env

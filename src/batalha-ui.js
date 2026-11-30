@@ -1,7 +1,10 @@
-import { abrirInventario } from "./inventario.js";
+import { abrirInventario, EVENTO_ITEM_USADO } from "./inventario.js";
 import {jogador} from "./painel-jogador.js";
 let podeFugir = true;
 let podeUsarItem = true;
+
+// Inimigo do encontro atual, usado como alvo dos itens de ataque.
+let inimigoAtual = null;
 
 // Catálogo das classes de animação (sprites.css) por entidade
 // Cada animação específica é acessada digitando CAVALEIRO.IDLE, por exemplo
@@ -76,7 +79,7 @@ async function aoClicarDefender() {
 
 async function aoClicarItem() {
     console.log("Botão ITEM acionado.");
-    abrirInventario()
+    abrirInventario(inimigoAtual, true);
 }
 
 async function aoClicarFugir() {
@@ -90,6 +93,15 @@ async function aoClicarFugir() {
     } finally {
         alternarBotoesBatalha(false);
     }
+}
+
+/**
+ * Define o inimigo do encontro atual, usado como alvo dos itens de ataque.
+ *
+ * @param {Inimigo|null} inimigo - Inimigo que o jogador está enfrentando.
+ */
+export function definirInimigoBatalha(inimigo) {
+    inimigoAtual = inimigo ?? null;
 }
 
 // Função pra futuramente pegar as classes do jogador e inimigo,
@@ -244,6 +256,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (botao) {
             botao.addEventListener("click", manipulador);
         }
+    });
+
+    // Mostra na caixa de texto da batalha o efeito do item usado no inventário
+    document.addEventListener(EVENTO_ITEM_USADO, (evento) => {
+        exibirMensagemBatalha(evento.detail.mensagem);
     });
 
     prepararTelaBatalha()
