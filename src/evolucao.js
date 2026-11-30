@@ -1,27 +1,37 @@
-import { atualizarPainelJogador } from "./painel-jogador.js";
-/**
- * Exibe o modal de evolução de atributos (Level Up) com os valores atuais.
- * @param {object} [atributos] - Valores atuais dos atributos exibidos no modal
- * @param {number} [atributos.vida=100] - Vida atual/máxima exibida
- * @param {number} [atributos.forca=18] - Força atual exibida
- * @param {number} [atributos.defesa=8] - Defesa atual exibida
- * @param {number} [atributos.velocidade=20] - Velocidade atual exibida
- */
+import { sincronizarPainelJogador } from "./painel-jogador.js";
+
 let Player;
+let evolucoesPendentes = 0;
 const VALOR_EVOLUCAO = 5;
-export function exibirModalEvolucao(jogador) {
-    const modal = document.getElementById("modal-evolucao");
-    if (!modal) return;
-    Player = jogador;
-    const valores = {"vida" : jogador.vida,"forca" : jogador.forca,
-        "defesa": jogador.defesa,"velocidade" : jogador.velocidade};
+
+function atualizarValoresModalEvolucao(jogador) {
+    const valores = {
+        vida: jogador.vidaMax,
+        forca: jogador.forca,
+        defesa: jogador.defesa,
+        velocidade: jogador.velocidade
+    };
+
     Object.entries(valores).forEach(([atributo, valor]) => {
         const elementoValor = document.getElementById(`evolucao-valor-${atributo}`);
         if (elementoValor) {
             elementoValor.textContent = String(valor);
         }
     });
+}
 
+/**
+ * Exibe o modal de evolução de atributos (Level Up) com os valores atuais.
+ * @param {Jogador} jogador - Instância do jogador que subiu de nível.
+ * @param {number} [quantidadeNiveis=1] - Quantidade de escolhas de evolução pendentes.
+ */
+export function exibirModalEvolucao(jogador, quantidadeNiveis = 1) {
+    const modal = document.getElementById("modal-evolucao");
+    if (!modal || !jogador || quantidadeNiveis <= 0) return;
+
+    Player = jogador;
+    evolucoesPendentes += quantidadeNiveis;
+    atualizarValoresModalEvolucao(jogador);
     modal.hidden = false;
 }
 
@@ -35,56 +45,34 @@ function fecharModalEvolucao() {
     }
 }
 
-function get_json_player(Player){
-    return {
-        vida:       { atual: 80, max: Player.vida },
-        forca:      { atual: Player.forca, max: Player.forca },
-        defesa:     { atual: Player.defesa, max: Player.defesa },
-        velocidade: { atual: Player.velocidade, max: Player.velocidade }
-    };
-}
+function evoluirAtributo(atributo) {
+    if (!Player) return;
 
-// Funções dos botões "+" (a lógica real de evolução será implementada posteriormente)
-function aoClicarEvoluirVida() {
-    Player.eleva_nivel("vida",VALOR_EVOLUCAO);
-    let json_player = get_json_player(Player);
-    atualizarPainelJogador(json_player);
-    fecharModalEvolucao();
-}
+    Player.eleva_nivel(atributo, VALOR_EVOLUCAO, false);
+    sincronizarPainelJogador();
 
-function aoClicarEvoluirForca() {
-    Player.eleva_nivel("forca",VALOR_EVOLUCAO);
-    let json_player = get_json_player(Player);
-    atualizarPainelJogador(json_player);
-    fecharModalEvolucao();
-}
+    evolucoesPendentes = Math.max(0, evolucoesPendentes - 1);
 
-function aoClicarEvoluirDefesa() {
-    Player.eleva_nivel("defesa",VALOR_EVOLUCAO);
-    let json_player = get_json_player(Player);
-    atualizarPainelJogador(json_player);
-    fecharModalEvolucao();
-}
+    if (evolucoesPendentes > 0) {
+        atualizarValoresModalEvolucao(Player);
+        return;
+    }
 
-function aoClicarEvoluirVelocidade() {
-    Player.eleva_nivel("velocidade",VALOR_EVOLUCAO);
-    let json_player = get_json_player(Player);
-    atualizarPainelJogador(json_player);
     fecharModalEvolucao();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
     const acoesEvolucao = [
-        ["#btn-evoluir-vida", aoClicarEvoluirVida],
-        ["#btn-evoluir-forca", aoClicarEvoluirForca],
-        ["#btn-evoluir-defesa", aoClicarEvoluirDefesa],
-        ["#btn-evoluir-velocidade", aoClicarEvoluirVelocidade]
+        ["#btn-evoluir-vida", "vida"],
+        ["#btn-evoluir-forca", "forca"],
+        ["#btn-evoluir-defesa", "defesa"],
+        ["#btn-evoluir-velocidade", "velocidade"]
     ];
 
-    acoesEvolucao.forEach(([seletor, manipulador]) => {
+    acoesEvolucao.forEach(([seletor, atributo]) => {
         const botao = document.querySelector(seletor);
         if (botao) {
-            botao.addEventListener("click", manipulador);
+            botao.addEventListener("click", () => evoluirAtributo(atributo));
         }
     });
 });

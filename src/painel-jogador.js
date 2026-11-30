@@ -6,14 +6,22 @@ import { STATUS_JOGADOR } from "./constants/personagens.js";
 // ============================================================
 
 // ---- Dados de exemplo (serão substituídos pela classe Jogador futuramente) ----
-export let jogador = new Jogador(STATUS_JOGADOR.nome,
-    STATUS_JOGADOR.vida,STATUS_JOGADOR.forca,STATUS_JOGADOR.defesa,STATUS_JOGADOR.velocidade,0,0
+export let jogador = new Jogador(
+    STATUS_JOGADOR.nome,
+    STATUS_JOGADOR.vida,
+    STATUS_JOGADOR.forca,
+    STATUS_JOGADOR.defesa,
+    STATUS_JOGADOR.velocidade,
+    STATUS_JOGADOR.nivel,
+    0
 );
 const dadosJogador = {
-    vida:       { atual: 80, max: jogador.vida },
-    forca:      { atual: jogador.forca, max: jogador.forca },
-    defesa:     { atual: jogador.defesa, max: jogador.defesa },
-    velocidade: { atual: jogador.velocidade, max: jogador.velocidade }
+    vida:        { atual: jogador.vida, max: jogador.vidaMax },
+    forca:       { atual: jogador.forca, max: jogador.forca },
+    defesa:      { atual: jogador.defesa, max: jogador.defesa },
+    velocidade:  { atual: jogador.velocidade, max: jogador.velocidade },
+    nivel:       jogador.nivel,
+    experiencia: { atual: jogador.experiencia_atual, max: jogador.max_experiencia }
 };
 
 // ---- Dados de localização de exemplo ----
@@ -50,7 +58,7 @@ function criarPainelJogador() {
 
         <!-- Card: Atributos do jogador -->
         <div class="painel-card" id="painel-card-atributos">
-            <div class="painel-titulo">⚔ Jogador</div>
+            <div class="painel-titulo" id="painel-titulo-jogador">⚔ Jogador · Nv. 1</div>
 
             <div class="painel-atributo">
                 <div class="painel-atributo-label">❤ Vida</div>
@@ -82,6 +90,14 @@ function criarPainelJogador() {
                     <div class="painel-barra-preenchimento painel-barra-velocidade" id="barra-velocidade"></div>
                 </div>
                 <div class="painel-atributo-valor" id="valor-velocidade"></div>
+            </div>
+
+            <div class="painel-atributo">
+                <div class="painel-atributo-label">★ Experiência</div>
+                <div class="painel-barra-fundo">
+                    <div class="painel-barra-preenchimento painel-barra-experiencia" id="barra-experiencia"></div>
+                </div>
+                <div class="painel-atributo-valor" id="valor-experiencia"></div>
             </div>
         </div>
 
@@ -190,13 +206,18 @@ if (_telaJogoEl) _resizeObserverPainel.observe(_telaJogoEl);
 
 // ---- Atualiza os atributos do jogador no painel ----
 function atualizarAtributosJogador(dados) {
-    const atributos = ["vida", "forca", "defesa", "velocidade"];
+    const titulo = document.getElementById("painel-titulo-jogador");
+    if (titulo && dados.nivel !== undefined) {
+        titulo.textContent = `⚔ Jogador · Nv. ${dados.nivel}`;
+    }
+
+    const atributos = ["vida", "forca", "defesa", "velocidade", "experiencia"];
 
     atributos.forEach(attr => {
         if (!dados[attr]) return;
 
         const { atual, max } = dados[attr];
-        const porcentagem = Math.min(100, Math.max(0, (atual / max) * 100));
+        const porcentagem = max > 0 ? Math.min(100, Math.max(0, (atual / max) * 100)) : 0;
 
         const barra = document.getElementById(`barra-${attr}`);
         const valor = document.getElementById(`valor-${attr}`);
@@ -227,6 +248,20 @@ export function atualizarPainelJogador(novosDadosJogador, novosDadosLocalizacao)
 
     atualizarAtributosJogador(dadosJogador);
     atualizarLocalizacao(dadosLocalizacao);
+}
+
+/**
+ * Sincroniza o painel lateral diretamente com os atributos atuais da instância `jogador`.
+ */
+export function sincronizarPainelJogador() {
+    atualizarPainelJogador({
+        vida:        { atual: jogador.vida, max: jogador.vidaMax },
+        forca:       { atual: jogador.forca, max: jogador.forca },
+        defesa:      { atual: jogador.defesa, max: jogador.defesa },
+        velocidade:  { atual: jogador.velocidade, max: jogador.velocidade },
+        nivel:       jogador.nivel,
+        experiencia: { atual: jogador.experiencia_atual, max: jogador.max_experiencia }
+    });
 }
 
 // ---- Notifica o painel quando um novo mapa é gerado ----

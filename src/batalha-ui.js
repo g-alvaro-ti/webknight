@@ -116,6 +116,17 @@ async function executarContraAtaqueUI(ataqueInimigo, prefixo) {
     await animarAtaqueInimigo(inimigoAtual, esquivou);
 }
 
+async function tratarVitoriaBatalha() {
+    const xpGanho = inimigoAtual?.xpRecompensa ?? inimigoAtual?.experiencia_dropada ?? 0;
+    const textoXp = xpGanho > 0 ? ` Você ganhou ${xpGanho} XP!` : "";
+
+    exibirMensagemBatalha(`${inimigoAtual.nome} foi derrotado!${textoXp}`);
+
+    await animarMorteInimigo();
+
+    encerrarBatalha(BATALHA_VITORIA);
+}
+
 /**
  * Executa a animação de morte do jogador e congela no último frame.
  * @returns {Promise<boolean>}
@@ -165,11 +176,7 @@ async function aoClicarAtacar() {
 
     // Se o inimigo morreu, ele não revida
     if (resultado.estado === BATALHA_VITORIA) {
-        exibirMensagemBatalha(`${inimigoAtual.nome} foi derrotado!`);
-
-        await animarMorteInimigo();
-
-        encerrarBatalha(BATALHA_VITORIA);
+        await tratarVitoriaBatalha();
         return;
     }
 
@@ -547,11 +554,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Verifica se o item derrotou o inimigo.
         if (resultado.estado === BATALHA_VITORIA) {
-            exibirMensagemBatalha(`${inimigoAtual.nome} foi derrotado!`);
-
-            await animarMorteInimigo();
-
-            encerrarBatalha(BATALHA_VITORIA);
+            await tratarVitoriaBatalha();
             return;
         }
 

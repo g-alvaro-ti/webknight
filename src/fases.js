@@ -15,6 +15,7 @@ import { Chefe } from "./classes/Chefe.js";
 import { obterNarrativa } from "./prompt.js";
 import { fimDeJogo } from "./fim-de-jogo.js";
 import { jogador } from "./painel-jogador.js";
+import { exibirModalEvolucao } from "./evolucao.js";
 
 // Deixe false enquanto a batalha não estiver pronta: sem ela o chefe não pode ser derrotado
 // e a saída do mapa ficaria bloqueada para sempre.
@@ -184,6 +185,8 @@ export function aoVencerBatalha(inimigo) {
 
     jogador.encerrarBuffs();
 
+    const xpGanho = inimigo?.xpRecompensa ?? inimigo?.experiencia_dropada ?? 0;
+    const niveisGanhos = jogador.ganharExperiencia(xpGanho);
     const itemDropado = jogador.sortearDrop(inimigo);
 
     if (inimigo?.ehChefe) {
@@ -191,11 +194,19 @@ export function aoVencerBatalha(inimigo) {
         faseAtual.chefeDerrotado = true;
 
         if (typeof tocarSomVitoria === "function") tocarSomVitoria();
-        mostrarAviso("CHEFE DERROTADO! A saída está livre.", 3500);
+        const textoXp = xpGanho > 0 ? ` +${xpGanho} XP.` : "";
+        mostrarAviso(`CHEFE DERROTADO!${textoXp} A saída está livre.`, 3500);
     } else {
         narrativa?.registrarInimigoDerrotado();
 
-        if (itemDropado) mostrarAviso(`${itemDropado.nome} foi para o inventário.`);
+        const partesAviso = [];
+        if (xpGanho > 0) partesAviso.push(`+${xpGanho} XP!`);
+        if (itemDropado) partesAviso.push(`${itemDropado.nome} foi para o inventário.`);
+        if (partesAviso.length > 0) mostrarAviso(partesAviso.join(" "));
+    }
+
+    if (niveisGanhos > 0) {
+        exibirModalEvolucao(jogador, niveisGanhos);
     }
 }
 

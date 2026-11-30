@@ -19,7 +19,7 @@ export class Jogador extends Personagem {
 
     constructor(nome, vida, forca, defesa, velocidade, nivel = 1,experiencia_atual = 0) {
         super(nome, vida, forca, defesa, velocidade);
-        this.#nivel = nivel;
+        this.#nivel = Math.max(1, nivel);
         this.#experiencia_atual = experiencia_atual;
         this.#max_experiencia= 100;
         // Poção de cura inicial para testar o inventário desde a primeira batalha.
@@ -66,8 +66,10 @@ export class Jogador extends Personagem {
     //subir de nivel e caso puder exibir uma tela onde ele escolherá qual atributo quer aumentar
     //via interface gráfica e colocar como parametro dessa função o nome do atributo escolhido.
     //A quantidade pode ser constante ou não.
-    eleva_nivel(atributo_aumentado,quantidade_aumentada) {
-        this.#nivel = this.#nivel+1;
+    eleva_nivel(atributo_aumentado,quantidade_aumentada, incrementarNivel = true) {
+        if (incrementarNivel) {
+            this.#nivel = this.#nivel+1;
+        }
         if (atributo_aumentado === "vida" || atributo_aumentado === "vidaMax") {
             this.vidaMax += quantidade_aumentada;
             this.vida += quantidade_aumentada;

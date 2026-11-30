@@ -133,10 +133,11 @@
     transition: width 0.4s ease;
 }
 
-.painel-barra-vida       { background-color: #c0392b; }
-.painel-barra-forca      { background-color: #e67e22; }
-.painel-barra-defesa     { background-color: #2980b9; }
-.painel-barra-velocidade { background-color: #27ae60; }
+.painel-barra-vida        { background-color: #c0392b; }
+.painel-barra-forca       { background-color: #e67e22; }
+.painel-barra-defesa      { background-color: #2980b9; }
+.painel-barra-velocidade  { background-color: #27ae60; }
+.painel-barra-experiencia { background-color: #d9c65b; }
 
 .painel-atributo-valor {
     font-size: clamp(0.5rem, 0.75vw, 0.6rem);

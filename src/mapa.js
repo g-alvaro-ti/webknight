@@ -1,4 +1,4 @@
-import { notificarMudancaMapa, atualizarPainelJogador, jogador } from "./painel-jogador.js";
+import { notificarMudancaMapa, sincronizarPainelJogador, jogador } from "./painel-jogador.js";
 import { ITENS } from "./constants/itens.js"; 
 import { criarItem } from "./classes/Item.js";
 import { iniciarBatalha, EVENTO_BATALHA_ENCERRADA } from "./batalha-ui.js";
@@ -273,6 +273,8 @@ if(mapaTestePadrao == true){
 
 export function moverJogador(dx, dy) {
     if (carregandoMapa) return false;
+    const modalEvolucao = document.getElementById("modal-evolucao");
+    if (modalEvolucao && !modalEvolucao.hidden) return false;
     if (!jogadorElemento) return false;
 
     const novaLinha  = jogadorPosicao.linha  + dy;
@@ -632,24 +634,7 @@ function reiniciarJornada() {
     }
 
     // Atualiza os atributos apresentados no painel.
-    atualizarPainelJogador({
-        vida: {
-            atual: jogador.vida,
-            max: jogador.vidaMax
-        },
-        forca: {
-            atual: jogador.forca,
-            max: jogador.forca
-        },
-        defesa: {
-            atual: jogador.defesa,
-            max: jogador.defesa
-        },
-        velocidade: {
-            atual: jogador.velocidade,
-            max: jogador.velocidade
-        }
-    });
+    sincronizarPainelJogador();
 
     const aviso = document.querySelector(".jogo-narrativa");
 
@@ -709,24 +694,7 @@ document.addEventListener(EVENTO_BATALHA_ENCERRADA, (evento) => {
     }
 
     // Atualiza os atributos exibidos no painel do jogador.
-    atualizarPainelJogador({
-        vida: {
-            atual: jogador.vida,
-            max: jogador.vidaMax
-        },
-        forca: {
-            atual: jogador.forca,
-            max: jogador.forca
-        },
-        defesa: {
-            atual: jogador.defesa,
-            max: jogador.defesa
-        },
-        velocidade: {
-            atual: jogador.velocidade,
-            max: jogador.velocidade
-        }
-    });
+    sincronizarPainelJogador();
 
     // Libera novamente a movimentação.
     travarMapa(false);
