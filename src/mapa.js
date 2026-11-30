@@ -700,13 +700,11 @@ function verificarColetaItem()
 function coletarItem()
 {
     const item = itemNoMapa;
-    const somColeta = new Audio("./assets/audio/Som de item.mp3");
-
-    //Adicionando som ao coletar item.
-    somColeta.play();
 
     //Elimina o item do mapa, evitando que o jogador colete duas vezes.
     item.elemento.remove(); 
+
+    tocarSomItem(); //Opção melhor, chamar a função que já existe em tocarSom
     itemNoMapa = null;        // 
 
     aposColetarItem(item.dadosItem);
