@@ -1,8 +1,10 @@
 import {notificarMudancaMapa} from "./painel-jogador.js";
 import { ITENS } from "./constants/itens.js"; 
 import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
-import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, avisarSaidaBloqueada } from "./fases.js";
-
+import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, avisarSaidaBloqueada, faseEhChefe, obterChefeAtual } from "./fases.js";
+import { Inimigo } from "./classes/Inimigo.js";
+import { Vorax } from "./classes/Vorax.js";
+import { Trigon } from "./classes/Trigon.js";
 
 const mapaContainer = document.querySelector(".jogo-mapa-container");
 
@@ -16,13 +18,24 @@ let timerAndar   = null;
 let itemNoMapa = null;
 let ultimoItemId = null;
 
-
-
-
 // Estado dos inimigos presentes no mapa (posição + elemento do sprite),
 // mantido aqui pra não perder eles a cada tela gerada
 const inimigos = [];
 
+const INIMIGO_POR_REGIAO = Object.freeze({
+    Floresta: () => new Inimigo("Orc", 50, 12, 8, 25, "comum", 20),
+    Cidade:   () => new Inimigo("Orc", 50, 12, 8, 25, "comum", 20),
+    Ruina:    () => new Vorax(),
+    Montanha: () => new Trigon()
+});
+
+// Cria a instância real de Inimigo do bioma atual
+function criarInimigoDoBioma(regiao) {
+    if (faseEhChefe()) return obterChefeAtual();
+
+    const criar = INIMIGO_POR_REGIAO[regiao] ?? INIMIGO_POR_REGIAO.Floresta;
+    return criar();
+}
 // Função para injetar uma imagem estática em uma célula específica
 export function adicionarCamada(celula, caminhoImagem, ordemZ = 1) {
     const img = document.createElement("img");
@@ -168,7 +181,8 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
                     inimigos.push({
                         linha: i,
                         coluna: j,
-                        elemento: spriteInimigo
+                        elemento: spriteInimigo,
+                        instancia: criarInimigoDoBioma(tipo_cenario)
                     });
 
                     break;
@@ -191,7 +205,7 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
         }
     }
 
-
+    
     //Gera o item no mapa.
     gerarItem();
 
@@ -686,3 +700,5 @@ function aposColetarItem(dadosItem)
     //Adicionar itens no inventário.
     console.log("Item coletado (falta guardar no inventário):", dadosItem.nome);
 }
+
+
