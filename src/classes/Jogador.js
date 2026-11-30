@@ -53,6 +53,11 @@ export class Jogador extends Personagem {
     //A quantidade pode ser constante ou não.
     eleva_nivel(atributo_aumentado,quantidade_aumentada) {
         this.#nivel = this.#nivel+1;
+        if (atributo_aumentado === "vida" || atributo_aumentado === "vidaMax") {
+            this.vidaMax += quantidade_aumentada;
+            this.vida += quantidade_aumentada;
+            return;
+        }
         this[atributo_aumentado] +=quantidade_aumentada;
     }
 }

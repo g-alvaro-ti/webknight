@@ -3,6 +3,7 @@ export class Personagem {
     // Atributos privados para segurança.
     #nome
     #vida;
+    #vidaMax;
     #forca;
     #defesa;
     #velocidade;
@@ -12,7 +13,8 @@ export class Personagem {
             throw new Error("Não é possível instânciar uma classe Abstrata");
 
         this.#nome = nome;
-        this.#vida = vida;
+        this.#vida = Math.max(0, vida);
+        this.#vidaMax = Math.max(0, vida);
         this.#forca = forca;
         this.#defesa = defesa;
         this.#velocidade = velocidade;
@@ -35,8 +37,19 @@ export class Personagem {
     }
     
     set vida(vida) {
-        if(vida < 0) this.#vida = 0;
+        if (vida < 0) this.#vida = 0;
+        else if (vida > this.#vidaMax) this.#vida = this.#vidaMax;
         else this.#vida = vida;
+    }
+
+    get vidaMax() {
+        return this.#vidaMax;
+    }
+
+    set vidaMax(vidaMax) {
+        if (vidaMax < 0) this.#vidaMax = 0;
+        else this.#vidaMax = vidaMax;
+        if (this.#vida > this.#vidaMax) this.#vida = this.#vidaMax;
     }
     
     get forca() {

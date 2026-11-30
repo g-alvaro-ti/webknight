@@ -175,8 +175,9 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
                     celula.style.backgroundColor = cores[3];
                     celula.dataset.tipo = "inimigo"
 
-                    const spriteInimigo = adicionarSpriteAnimado(celula, classeInimigo, 2)
                     const instancia = criarInimigoDoBioma(tipo_cenario);
+                    const classeSprite = instancia?.classeSprite || classeInimigo;
+                    const spriteInimigo = adicionarSpriteAnimado(celula, classeSprite, 2);
 
                     // Guarda o inimigo com sua posição e elemento,
                     // pra poder movimentá-lo sem recriar o sprite depois
@@ -185,7 +186,7 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
                         coluna: j,
                         elemento: spriteInimigo,
                         instancia,
-                        classeSprite: instancia?.classeSprite || classeInimigo
+                        classeSprite
                     });
 
                     break;
@@ -279,10 +280,6 @@ export function moverJogador(dx, dy) {
 
     if (typeof tocarSomAndar === "function") tocarSomAndar();
 
-    // Todos os inimigos tentam se movimentar após o jogador se mover
-    moverInimigos();
-
-
     jogadorElemento.classList.remove("cavaleiro-idle");
     jogadorElemento.classList.remove(
         "cavaleiro-walk-baixo",
@@ -308,12 +305,19 @@ export function moverJogador(dx, dy) {
         jogadorElemento.classList.add("cavaleiro-idle");
     }, 200);
 
-    // Pessoa 8 (Breno Oliveira) — Detecção de encontros com inimigo e alcance da saída
+    // Verifica encontros antes de mover os inimigos para não deslocar o inimigo já pisado
     if (eraInimigo) {
         detectarEncontroInimigo(novaLinha, novaColuna, celulaDestino);
-    } else if (eraSaida) {
-        detectarSaida(novaLinha, novaColuna);
+        return true;
     }
+
+    if (eraSaida) {
+        detectarSaida(novaLinha, novaColuna);
+        if (carregandoMapa) return true;
+    }
+
+    // Todos os inimigos tentam se movimentar após o jogador se mover
+    moverInimigos();
 
     return true;
 }
@@ -397,7 +401,7 @@ export function moverInimigos() {
         // Verifica se o inimigo encontrou o jogador, e inicia uma batalha
         if (novaLinha === jogadorPosicao.linha && novaColuna === jogadorPosicao.coluna) {
             detectarEncontroInimigo(novaLinha, novaColuna, mapa[novaLinha][novaColuna]);
-            continue;
+            return;
         }
     }
 }
@@ -528,10 +532,21 @@ export function travarMapa(estado) {
 }
 
 // 1. Detectar quando o jogador entra em uma célula com inimigo
-// 2. Exibir uma mensagem no console indicando o encontro, sem implementar batalhas
+// 2. Busca a instância correspondente no array `inimigos` e repassa para a batalha (quando disponível)
 export function detectarEncontroInimigo(linha, coluna, celula) {
-    console.log(`Encontro com inimigo em [${linha}, ${coluna}]`);
+    const inimigoNoMapa = inimigos.find(
+        (inimigo) => inimigo.linha === linha && inimigo.coluna === coluna
+    ) ?? null;
+
+    console.log(`Encontro com inimigo em [${linha}, ${coluna}]`, inimigoNoMapa);
     if (typeof tocarSomInimigo === "function") tocarSomInimigo();
+
+    if (inimigoNoMapa) {
+        // Para quando tiver a função de iniciar uma batalha
+        // iniciarBatalha(inimigoNoMapa);
+    }
+
+    return inimigoNoMapa;
 }
 
 // 3. Detectar quando o jogador alcança a saída
