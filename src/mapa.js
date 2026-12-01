@@ -4,7 +4,8 @@ import { criarItem } from "./classes/Item.js";
 import { iniciarBatalha, EVENTO_BATALHA_ENCERRADA } from "./batalha-ui.js";
 import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
 import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, 
-    avisarSaidaBloqueada, faseEhChefe, obterChefeAtual, aoVencerBatalha, aoFugirDaBatalha
+    avisarSaidaBloqueada, faseEhChefe, obterChefeAtual, aoVencerBatalha, aoFugirDaBatalha,
+    reiniciarFaseAtual
 } from "./fases.js";
 import { Orc } from "./classes/Orc.js";
 import { Troll } from "./classes/Troll.js";
@@ -613,6 +614,9 @@ function retornarAoPontoInicial() {
 
 // Reinicia a jornada após a segunda derrota.
 function reiniciarJornada() {
+    // Limpa o estado de chefe antes de recriar o primeiro mapa, evitando reutilizar o chefe e manter a saída bloqueada.
+    reiniciarFaseAtual();
+
     // Remove todos os itens do jogador.
     jogador.limparInventario();
 
@@ -717,8 +721,12 @@ export function detectarEncontroInimigo(linha, coluna, celula) {
             teclasPressionadas[tecla] = 0;
         });
 
-        // Entrega a instância do inimigo do encontro para iniciar a batalha
-        iniciarBatalha(inimigoNoMapa.instancia);
+        // Aguarda 1 segundo no mapa antes de abrir a interface de batalha.
+        setTimeout(() => {
+            filaInputs.length = 0;
+            // Entrega a instância do inimigo do encontro para iniciar a batalha
+            iniciarBatalha(inimigoNoMapa.instancia);
+        }, 1000);
     }
 
     return inimigoNoMapa;

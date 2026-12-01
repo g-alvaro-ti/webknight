@@ -7,6 +7,11 @@ import { ACAO_ATACAR, ACAO_DEFENDER, ACAO_FUGIR,
 
 export const EVENTO_BATALHA_ENCERRADA = "webknight:batalha-encerrada";
 
+// Vida que o jogador recupera após vencer uma batalha
+const CURA_VITORIA = 10;
+
+const ATRASO_TURNO_INIMIGO_MS = 1000;
+
 let podeFugir = true;
 let podeUsarItem = true;
 
@@ -84,9 +89,15 @@ function obterSpritesInimigo(inimigo = inimigoAtual) {
  */
 export async function animarAtaqueJogador(inimigo = inimigoAtual, esquivou = false) {
     const spritesInimigo = obterSpritesInimigo(inimigo);
+    
+    tocarSomAtaque();
+    
     await tocarSpriteBatalhaUmaVez("jogador", CAVALEIRO.ATAQUE);
     if (!esquivou) {
         await tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.HURT);
+    }else{
+        // Efeito sonoro pra indicar que esquivou
+        tocarSomCorrer();
     }
 }
 
@@ -98,14 +109,23 @@ export async function animarAtaqueJogador(inimigo = inimigoAtual, esquivou = fal
  */
 export async function animarAtaqueInimigo(inimigo = inimigoAtual, esquivou = false) {
     const spritesInimigo = obterSpritesInimigo(inimigo);
+    
+    tocarSomAtaque();
+    
     await tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.ATAQUE);
     if (!esquivou) {
         await tocarSpriteBatalhaUmaVez("jogador", CAVALEIRO.HURT);
+    }else{
+        // Efeito sonoro pra indicar que esquivou
+        tocarSomCorrer();
     }
 }
 
 async function executarContraAtaqueUI(ataqueInimigo, prefixo) {
     if (!ataqueInimigo?.executou) return;
+
+    // Aguarda entre a ação do jogador e o turno do inimigo.
+    await esperar(ATRASO_TURNO_INIMIGO_MS);
 
     const esquivou = Boolean(ataqueInimigo.esquivou);
     const mensagem = esquivou
@@ -117,12 +137,21 @@ async function executarContraAtaqueUI(ataqueInimigo, prefixo) {
 }
 
 async function tratarVitoriaBatalha() {
+    const vidaAntes = jogador.vida;
+    jogador.vida += CURA_VITORIA;
+    const vidaRecuperada = jogador.vida - vidaAntes;
+
+    atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+
     const xpGanho = inimigoAtual?.xpRecompensa ?? inimigoAtual?.experiencia_dropada ?? 0;
     const textoXp = xpGanho > 0 ? ` Você ganhou ${xpGanho} XP!` : "";
+    const textoCura = vidaRecuperada > 0 ? ` Recuperou ${vidaRecuperada} de vida!` : "";
 
-    exibirMensagemBatalha(`${inimigoAtual.nome} foi derrotado!${textoXp}`);
+    exibirMensagemBatalha(`${inimigoAtual.nome} foi derrotado!${textoXp}${textoCura}`);
 
     await animarMorteInimigo();
+
+    tocarSomVitoria();
 
     encerrarBatalha(BATALHA_VITORIA);
 }
@@ -211,16 +240,13 @@ async function aoClicarDefender() {
         return;
     }
 
-    const esquivou = Boolean(resultado.ataqueInimigo?.esquivou);
-    const dano = resultado.ataqueInimigo.dano;
+    
+    tocarSomDefesa();
+    
 
-    exibirMensagemBatalha(
-        esquivou
-            ? `Você se defendeu e esquivou do ataque de ${inimigoAtual.nome}!`
-            : `Você se defendeu! Recebeu ${dano} de dano.`
-    );
+    exibirMensagemBatalha("Você se defendeu!");
 
-    await animarAtaqueInimigo(inimigoAtual, esquivou);
+    await executarContraAtaqueUI(resultado.ataqueInimigo, `${inimigoAtual.nome} atacou`);
 
     atualizarVidaJogador(jogador.vida, jogador.vidaMax);
     atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
@@ -272,9 +298,11 @@ async function aoClicarFugir() {
     }
 
     // Fuga fracassada: o inimigo ataca
+    exibirMensagemBatalha("Você não conseguiu fugir!");
+
     await executarContraAtaqueUI(
         resultado.ataqueInimigo,
-        `Você não conseguiu fugir! ${inimigoAtual.nome} atacou`
+        `${inimigoAtual.nome} atacou`
     );
 
     atualizarVidaJogador(jogador.vida, jogador.vidaMax);
