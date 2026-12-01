@@ -9,14 +9,14 @@ export const TIPOS_ITEM = Object.freeze({
 
 // Valor de cada poção de buff, aplicado até o fim da batalha atual.
 const BUFFS = Object.freeze({
-    "porcao-furia": Object.freeze({ atributo: "forca", quantidade: 8 }),
-    "porcao-ferro": Object.freeze({ atributo: "defesa", quantidade: 6 }),
-    "porcao-agilidade": Object.freeze({ atributo: "velocidade", quantidade: 15 })
+    "porcao-furia": Object.freeze({ atributo: "forca", quantidade: 10 }),
+    "porcao-ferro": Object.freeze({ atributo: "defesa", quantidade: 10 }),
+    "porcao-agilidade": Object.freeze({ atributo: "velocidade", quantidade: 30 })
 });
 
-const CURA_PADRAO = 40;
-const CURA_MAIOR = 80;
-const DANO_MAGIA = 30;
+const CURA_PADRAO = 45;
+const CURA_MAIOR = 90;
+const DANO_MAGIA = 35;
 
 // Nome e sprite de cada item vêm do catálogo de constantes, indexado pelo id.
 const CATALOGO = Object.freeze(

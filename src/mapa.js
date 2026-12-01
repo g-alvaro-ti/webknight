@@ -2,7 +2,7 @@ import { notificarMudancaMapa, sincronizarPainelJogador, jogador } from "./paine
 import { ITENS } from "./constants/itens.js"; 
 import { criarItem } from "./classes/Item.js";
 import { iniciarBatalha, EVENTO_BATALHA_ENCERRADA } from "./batalha-ui.js";
-import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa } from "./prompt.js";
+import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa,obterNarrativa } from "./prompt.js";
 import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, 
     avisarSaidaBloqueada, faseEhChefe, obterChefeAtual, aoVencerBatalha, aoFugirDaBatalha,
     reiniciarFaseAtual
@@ -46,12 +46,13 @@ const INIMIGO_POR_REGIAO = Object.freeze({
     Montanha: () => new Trigon()
 });
 
-// Cria a instância real de Inimigo do bioma atual
+// Cria a instância real de Inimigo do bioma atual, aplicando a escala de chefes derrotados.
 function criarInimigoDoBioma(regiao) {
     if (faseEhChefe()) return obterChefeAtual();
 
     const criar = INIMIGO_POR_REGIAO[regiao] ?? INIMIGO_POR_REGIAO.Floresta;
-    return criar();
+    const chefesDerrotados = obterNarrativa()?.chefesDerrotados ?? 0;
+    return criar().aplicarEscalaChefes(chefesDerrotados);
 }
 // Função para injetar uma imagem estática em uma célula específica
 export function adicionarCamada(celula, caminhoImagem, ordemZ = 1) {

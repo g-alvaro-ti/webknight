@@ -2,10 +2,10 @@ import { Inimigo } from "./Inimigo.js";
 
 // Status base de cada chefe, antes do ajuste de dificuldade.
 export const CHEFES_POR_REGIAO = Object.freeze({
-    Floresta: Object.freeze({ nome: "Guardião da Floresta", vida: 140, forca: 22, defesa: 12, velocidade: 22 }),
-    Cidade:   Object.freeze({ nome: "Rei dos Becos",        vida: 140, forca: 22, defesa: 12, velocidade: 22 }),
-    Ruina:    Object.freeze({ nome: "Lich das Ruínas",      vida: 140, forca: 22, defesa: 12, velocidade: 22 }),
-    Montanha: Object.freeze({ nome: "Dragão de Gelo",       vida: 140, forca: 22, defesa: 12, velocidade: 22 })
+    Floresta: Object.freeze({ nome: "Guardião da Floresta", vida: 100, forca: 16, defesa: 8,  velocidade: 18 }),
+    Cidade:   Object.freeze({ nome: "Rei dos Becos",        vida: 105, forca: 16, defesa: 9,  velocidade: 16 }),
+    Ruina:    Object.freeze({ nome: "Lich das Ruínas",      vida: 95,  forca: 17, defesa: 7,  velocidade: 22 }),
+    Montanha: Object.freeze({ nome: "Dragão de Gelo",       vida: 105, forca: 17, defesa: 8,  velocidade: 20 })
 });
 
 const SPRITE_CHEFE_POR_REGIAO = Object.freeze({
@@ -14,9 +14,6 @@ const SPRITE_CHEFE_POR_REGIAO = Object.freeze({
     Ruina:    "monster-idle",
     Montanha: "demon-idle"
 });
-
-// A cada chefe já derrotado, o próximo fica 25% mais forte.
-const AUMENTO_POR_CHEFE = 0.25;
 
 // Experiência base dada ao derrotar o chefe (bem acima da de um inimigo comum).
 const XP_BASE_CHEFE = 150;
@@ -29,18 +26,18 @@ export class Chefe extends Inimigo {
      */
     constructor(regiao, chefesDerrotados = 0) {
         const base = CHEFES_POR_REGIAO[regiao] ?? CHEFES_POR_REGIAO.Floresta;
-        const escala = 1 + AUMENTO_POR_CHEFE * chefesDerrotados;
 
         super(
             base.nome,
-            Math.round(base.vida * escala),
-            Math.round(base.forca * escala),
-            Math.round(base.defesa * escala),
+            base.vida,
+            base.forca,
+            base.defesa,
             base.velocidade,
             "chefe",
-            Math.round(XP_BASE_CHEFE * escala)
+            XP_BASE_CHEFE
         );
 
+        this.aplicarEscalaChefes(chefesDerrotados);
         this.regiao = regiao;
         this.classeSprite = SPRITE_CHEFE_POR_REGIAO[regiao] ?? SPRITE_CHEFE_POR_REGIAO.Floresta;
     }

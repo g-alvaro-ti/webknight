@@ -382,7 +382,8 @@ export async function solicitarNovoMapa(cenario) {
 // ============================================================
 
 // Narrativa da partida atual (criada em iniciarNarrativa).
-let narrativa = null;
+// Usa `var` para evitar TDZ na dependência circular com mapa.js durante a carga inicial.
+var narrativa = null;
 
 // Lida por fases.js e fim-de-jogo.js (contadores da narrativa)
 export function obterNarrativa() {

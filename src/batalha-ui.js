@@ -8,7 +8,7 @@ import { ACAO_ATACAR, ACAO_DEFENDER, ACAO_FUGIR,
 export const EVENTO_BATALHA_ENCERRADA = "webknight:batalha-encerrada";
 
 // Vida que o jogador recupera após vencer uma batalha
-const CURA_VITORIA = 10;
+const CURA_VITORIA = 5;
 
 const ATRASO_TURNO_INIMIGO_MS = 1000;
 
