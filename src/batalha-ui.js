@@ -93,6 +93,9 @@ export async function animarAtaqueJogador(inimigo = inimigoAtual, esquivou = fal
     tocarSomAtaque();
     
     await tocarSpriteBatalhaUmaVez("jogador", CAVALEIRO.ATAQUE);
+    if (inimigo) {
+        atualizarVidaInimigo(inimigo.vida, inimigo.vidaMax);
+    }
     if (!esquivou) {
         await tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.HURT);
     }else{
@@ -113,6 +116,7 @@ export async function animarAtaqueInimigo(inimigo = inimigoAtual, esquivou = fal
     tocarSomAtaque();
     
     await tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.ATAQUE);
+    atualizarVidaJogador(jogador.vida, jogador.vidaMax);
     if (!esquivou) {
         await tocarSpriteBatalhaUmaVez("jogador", CAVALEIRO.HURT);
     }else{
@@ -344,6 +348,11 @@ export function prepararTelaBatalha(inimigo = inimigoAtual) {
     if (!inimigo) return;
 
     const spritesInimigo = obterSpritesInimigo(inimigo);
+
+    const containerInimigo = document.querySelector("#tela-batalha .batalha-inimigo");
+    if (containerInimigo) {
+        containerInimigo.classList.toggle("batalha-chefe", Boolean(inimigo.ehChefe));
+    }
 
     exibirSpriteBatalha("jogador", CAVALEIRO.IDLE);
     exibirSpriteBatalha("inimigo", spritesInimigo.IDLE);
@@ -577,7 +586,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         permitirUsarItem(jogador.inventario.length > 0);
 
-        atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+        atualizarVidaJogador(resultado.vidaJogadorAposItem ?? jogador.vida, jogador.vidaMax);
         atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
 
         // Verifica se o item derrotou o inimigo.

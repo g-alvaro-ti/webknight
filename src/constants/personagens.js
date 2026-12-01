@@ -10,8 +10,8 @@ const troll = new Troll();
 
 export const STATUS_JOGADOR = Object.freeze({
     nome: "Aventureiro",
-    vida: 100,
-    forca: 18,
+    vida: 10000,
+    forca: 1800,
     defesa: 10,
     velocidade: 20,
     nivel: 1

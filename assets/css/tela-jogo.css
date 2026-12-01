@@ -106,7 +106,7 @@
     box-sizing: border-box; /* Garante que a borda não aumente o tamanho total */
     
     position: relative;    /* Referência para os elementos internos */
-    overflow: hidden;       /* Evita que imagens maiores vazem da célula */
+    overflow: visible;     /* Permite que sprites maiores (como o chefe) apareçam sobre outras células */
 }
 
 .camada-sprite {

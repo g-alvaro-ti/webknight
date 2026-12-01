@@ -26,3 +26,8 @@
 .batalha-inimigo .batalha-base-sprite .batalha-sprite {
     transform: scaleX(-1);
 }
+
+/* Destaca chefes com tamanho maior na arena de batalha */
+.batalha-inimigo.batalha-chefe .batalha-base-sprite {
+    --escala-sprite: 6.5;
+}

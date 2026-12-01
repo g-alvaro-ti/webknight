@@ -278,6 +278,9 @@ export class MotorBatalha {
             };
         }
 
+        // Guarda a vida do jogador logo após o item (antes do contra-ataque) para a UI atualizar em duas etapas.
+        const vidaJogadorAposItem = this.#jogador.vida;
+
         // Um item de ataque pode derrotar o inimigo.
         if (this.#inimigo.vida <= 0) {
             this.#estado = BATALHA_VITORIA;
@@ -285,6 +288,7 @@ export class MotorBatalha {
             return {
                 executou: true,
                 mensagemItem,
+                vidaJogadorAposItem,
                 ataqueInimigo: null,
                 estado: this.#estado
             };
@@ -296,6 +300,7 @@ export class MotorBatalha {
         return {
             executou: true,
             mensagemItem,
+            vidaJogadorAposItem,
             ataqueInimigo,
             estado: this.#estado
         };

@@ -118,6 +118,7 @@ export function aplicarVisualChefe() {
     if (sprite) {
         sprite.style.scale = "1.5";
         sprite.style.filter = "drop-shadow(0 0 6px #ff2a2a)";
+        sprite.style.zIndex = "5";
     }
 
     const local = document.querySelector(".jogo-localizacao");
