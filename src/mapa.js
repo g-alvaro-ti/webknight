@@ -12,6 +12,7 @@ import { Troll } from "./classes/Troll.js";
 import { Vorax } from "./classes/Vorax.js";
 import { Trigon } from "./classes/Trigon.js";
 import { BATALHA_VITORIA, BATALHA_DERROTA, BATALHA_FUGA } from "./constants/batalha.js";
+import { fimDeJogo } from "./fim-de-jogo.js";
 
 const mapaContainer = document.querySelector(".jogo-mapa-container");
 
@@ -649,6 +650,12 @@ function reiniciarJornada() {
     }
 }
 
+// Regra de derrota:
+//  false = qualquer derrota encerra o jogo (tela de fim de jogo, com pontuação e placar);
+//  true  = a primeira derrota é perdoada (volta ao início com 1 de vida, mantendo os itens)
+//          e a segunda encerra o jogo.
+const SEGUNDA_CHANCE_ATIVA = false;
+
 document.addEventListener(EVENTO_BATALHA_ENCERRADA, (evento) => {
     const resultado = evento.detail?.resultado;
 
@@ -672,9 +679,9 @@ document.addEventListener(EVENTO_BATALHA_ENCERRADA, (evento) => {
 
         jogador.encerrarBuffs();
 
-        if (!jogadorJaFoiDerrotado) {
+        if (SEGUNDA_CHANCE_ATIVA && !jogadorJaFoiDerrotado) {
 
-            // PRIMEIRA DERROTA
+            // PRIMEIRA DERROTA (perdoada)
             jogadorJaFoiDerrotado = true;
 
             // O jogador continua com apenas 1 ponto de vida.
@@ -692,9 +699,12 @@ document.addEventListener(EVENTO_BATALHA_ENCERRADA, (evento) => {
 
         } else {
 
-            // SEGUNDA DERROTA: GAME OVER.
-            reiniciarJornada();
+            // FIM DE JOGO: abre a tela de derrota com pontuação e placar.
+            fimDeJogo();
 
+            // Importante: sai aqui. Se continuasse, o travarMapa(false) lá embaixo
+            // destravaria o movimento logo depois de a tela de fim ter travado.
+            return;
         }
     }
 

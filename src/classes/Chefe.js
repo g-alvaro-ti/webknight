@@ -18,6 +18,14 @@ const SPRITE_CHEFE_POR_REGIAO = Object.freeze({
 // Experiência base dada ao derrotar o chefe (bem acima da de um inimigo comum).
 const XP_BASE_CHEFE = 150;
 
+// Sprite do chefe na batalha e no mapa (o mesmo da região, igual ao dos inimigos comuns).
+const CLASSE_SPRITE_POR_REGIAO = Object.freeze({
+    Floresta: "orc-idle",
+    Cidade:   "troll-idle",
+    Ruina:    "monster-idle",
+    Montanha: "demon-idle"
+});
+
 /** Chefe de fim de fase: um Inimigo muito mais forte, que dá mais experiência e não permite fuga. */
 export class Chefe extends Inimigo {
     /**
@@ -40,6 +48,8 @@ export class Chefe extends Inimigo {
         this.aplicarEscalaChefes(chefesDerrotados);
         this.regiao = regiao;
         this.classeSprite = SPRITE_CHEFE_POR_REGIAO[regiao] ?? SPRITE_CHEFE_POR_REGIAO.Floresta;
+        this.regiao = regiao;
+        this.classeSprite = CLASSE_SPRITE_POR_REGIAO[regiao] ?? "demon-idle";
     }
 
     // Usado pela batalha: chefe não permite fuga e dá recompensa maior.
