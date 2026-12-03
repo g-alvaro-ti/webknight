@@ -165,6 +165,8 @@ async function tratarVitoriaBatalha() {
  * @returns {Promise<boolean>}
  */
 export function animarMorteJogador() {
+    if (typeof pararMusicaMapa === "function") pararMusicaMapa();
+    if (typeof tocarSomMorte === "function") tocarSomMorte();
     return tocarSpriteBatalhaECongelar("jogador", CAVALEIRO.DEATH);
 }
 
@@ -386,6 +388,12 @@ export function iniciarBatalha(inimigo) {
     exibirJogo(true);
     exibirBatalhaTurno(false);
 
+    if (inimigo.ehChefe) {
+        if (typeof tocarMusicaChefe === "function") tocarMusicaChefe();
+    } else {
+        if (typeof tocarMusicaBatalha === "function") tocarMusicaBatalha();
+    }
+
     window.scrollTo(0, 0);
 }
 
@@ -404,6 +412,12 @@ export async function encerrarBatalha(resultado = BATALHA_FUGA) {
 
     exibirBatalhaTurno(true);
     exibirJogo(false);
+
+    if (resultado === BATALHA_DERROTA) {
+        if (typeof pararMusicaMapa === "function") pararMusicaMapa();
+    } else {
+        if (typeof tocarMusicaMapa === "function") tocarMusicaMapa();
+    }
 
     // Ao perder, encerra os buffs.
     // Vitória e fuga são tratadas pelo mapa/fases.
