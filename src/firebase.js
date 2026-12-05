@@ -1,5 +1,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    updateProfile,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -15,3 +22,71 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+function normalizarEmail(email) {
+    return String(email ?? "").trim().toLowerCase();
+}
+
+export function traduzirErroAuth(erro) {
+    const codigo = erro?.code || "";
+    switch (codigo) {
+        case "auth/invalid-email":
+            return "E-mail inválido. Verifique o endereço digitado.";
+        case "auth/email-already-in-use":
+            return "Este e-mail já está cadastrado. Tente entrar na sua conta.";
+        case "auth/weak-password":
+            return "A senha precisa ter pelo menos 6 caracteres.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+            return "E-mail ou senha incorretos.";
+        case "auth/too-many-requests":
+            return "Muitas tentativas seguidas. Aguarde um instante e tente novamente.";
+        case "auth/network-request-failed":
+            return "Sem conexão com a internet para autenticar.";
+        default:
+            return "Não foi possível autenticar. Tente novamente.";
+    }
+}
+
+export function obterUsuarioAtual() {
+    return auth.currentUser;
+}
+
+export function obterNomeUsuario(usuario = auth.currentUser) {
+    if (!usuario) return "";
+    const nome = usuario.displayName?.trim();
+    if (nome) return nome;
+    return usuario.email ? usuario.email.split("@")[0] : "Aventureiro";
+}
+
+export function observarAutenticacao(callback) {
+    return onAuthStateChanged(auth, callback);
+}
+
+export async function cadastrarComEmail(email, senha, nome) {
+    const emailLimpo = normalizarEmail(email);
+    const nomeLimpo = String(nome ?? "").trim();
+
+    const credencial = await createUserWithEmailAndPassword(auth, emailLimpo, senha);
+    if (nomeLimpo) {
+        await updateProfile(credencial.user, { displayName: nomeLimpo });
+    }
+    return credencial.user;
+}
+
+export async function entrarComEmail(email, senha, nomeOpcional = "") {
+    const emailLimpo = normalizarEmail(email);
+    // Se for passado um nome, retira espaços em branco dele. Se não for, deixa uma string vazia
+    const nomeLimpo = String(nomeOpcional ?? "").trim();
+
+    const credencial = await signInWithEmailAndPassword(auth, emailLimpo, senha);
+    if (nomeLimpo && !credencial.user.displayName) {
+        await updateProfile(credencial.user, { displayName: nomeLimpo });
+    }
+    return credencial.user;
+}
+
+export async function sairDaConta() {
+    await signOut(auth);
+}
