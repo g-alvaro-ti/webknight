@@ -208,7 +208,7 @@ if (_telaJogoEl) _resizeObserverPainel.observe(_telaJogoEl);
 function atualizarAtributosJogador(dados) {
     const titulo = document.getElementById("painel-titulo-jogador");
     if (titulo && dados.nivel !== undefined) {
-        titulo.textContent = `⚔ Jogador · Nv. ${dados.nivel}`;
+        titulo.textContent = `⚔ ${jogador.nome} · Nv. ${dados.nivel}`;
     }
 
     const atributos = ["vida", "forca", "defesa", "velocidade", "experiencia"];
