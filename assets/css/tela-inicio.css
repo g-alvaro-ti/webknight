@@ -101,6 +101,51 @@
     display: none;
 }
 
+.usuario-logado {
+    padding: 10px 16px;
+
+    font-family: 'Silkscreen', monospace;
+    font-size: 13px;
+
+    color: #f4d58d;
+    background-color: rgba(33, 27, 43, 0.85);
+    border: 2px solid #d4a45b;
+    text-shadow: 2px 2px #000;
+}
+
+.usuario-logado[hidden] {
+    display: none;
+}
+
+.abas-login {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.aba-login {
+    flex: 1;
+    padding: 10px;
+
+    font-family: 'Silkscreen', monospace;
+    font-size: 11px;
+
+    color: #f4d58d;
+    background-color: #393143;
+    border: 2px solid #a17b43;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.aba-login.ativa {
+    color: white;
+    background-color: #751e2b;
+    border-color: #d4a45b;
+}
+
+.login-mensagem-erro {
+    margin-bottom: 16px;
+}
 
 /* ========================================
    PERSEGUIÇÃO NA BORDA E MENU
