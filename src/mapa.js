@@ -276,6 +276,10 @@ if(mapaTestePadrao == true){
 
 export function moverJogador(dx, dy) {
     if (carregandoMapa) return false;
+
+    const telaJogo = document.querySelector("#tela-jogo");
+    if (!telaJogo || telaJogo.hidden) return false;
+
     const modalEvolucao = document.getElementById("modal-evolucao");
     if (modalEvolucao && !modalEvolucao.hidden) return false;
     if (!jogadorElemento) return false;
