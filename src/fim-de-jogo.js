@@ -12,6 +12,7 @@
 import { obterNarrativa } from "./prompt.js";
 import { jogador } from "./painel-jogador.js";
 import * as mapaJogo from "./mapa.js";
+import { obterUsuarioAtual, limparProgressoFirebase } from "./firebase.js";
 
 // ---- Pontuação: premia risco (chefes) e sobrevivência (cenários), não andar à toa ----
 const PONTOS = Object.freeze({
@@ -209,6 +210,13 @@ export function fimDeJogo() {
     const narrativa = obterNarrativa();
     const pontos = calcularPontuacao(narrativa);
     const resultado = salvarPontuacao(jogador.nome, pontos);
+
+    const usuario = obterUsuarioAtual();
+    if (usuario?.email) {
+        limparProgressoFirebase(usuario.email).catch((erro) => {
+            console.warn("Não foi possível limpar o progresso salvo no Firebase:", erro);
+        });
+    }
 
     renderizarTelaFim(narrativa, pontos, resultado);
 

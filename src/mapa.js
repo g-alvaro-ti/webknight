@@ -5,8 +5,9 @@ import { iniciarBatalha, EVENTO_BATALHA_ENCERRADA } from "./batalha-ui.js";
 import {cenario_aleatorio,lista_regiao,solicitarNovaNarrativa,solicitarNovoMapa,obterNarrativa } from "./prompt.js";
 import { definirProximaFase, prepararMapaDeChefe, aplicarVisualChefe, saidaLiberada, 
     avisarSaidaBloqueada, faseEhChefe, obterChefeAtual, aoVencerBatalha, aoFugirDaBatalha,
-    reiniciarFaseAtual
+    reiniciarFaseAtual, exportarFaseAtual
 } from "./fases.js";
+import { obterUsuarioAtual, obterNomeUsuario, salvarProgressoFirebase } from "./firebase.js";
 import { Orc } from "./classes/Orc.js";
 import { Troll } from "./classes/Troll.js";
 import { Vorax } from "./classes/Vorax.js";
@@ -753,6 +754,24 @@ export function detectarSaida(linha, coluna) {
     trocarDeMapa();
 }
 
+// Pega os dados atuais do jogo e chama o Firebase pra salvar o progresso
+async function salvarProgressoAtual(regiaoAtual) {
+    const usuario = obterUsuarioAtual();
+    if (!usuario?.email) return;
+
+    try {
+        await salvarProgressoFirebase(usuario.email, {
+            nome: obterNomeUsuario(usuario) || jogador.nome,
+            regiaoAtual,
+            jogador: jogador.exportarEstado(),
+            narrativa: obterNarrativa()?.exportar() ?? null,
+            faseAtual: exportarFaseAtual()
+        });
+    } catch (erro) {
+        console.warn("Não foi possível salvar o progresso no Firebase:", erro);
+    }
+}
+
 export async function trocarDeMapa() {
     if (carregandoMapa) return;
 
@@ -783,6 +802,7 @@ export async function trocarDeMapa() {
         : 2;
 
     let mapaAtualizado = false;
+    let regiaoSalva = proximoCenario;
 
     try {
         console.log(`Carregando mapa ${numeroProximoMapa} (${proximoCenario})`);
@@ -802,11 +822,14 @@ export async function trocarDeMapa() {
         gerarMapa(matriz, dadosMapa.tipo_cenario);
         if (fase.ehChefe) aplicarVisualChefe();   // NOVO: chefe maior, com brilho, e nome na região
         mapaAtualizado = true;
+        regiaoSalva = dadosMapa.tipo_cenario;
 
         const novaNarrativa = await promessaNarrativa;
         if (elNarrativa && novaNarrativa) {
             elNarrativa.textContent = novaNarrativa;
         }
+
+        await salvarProgressoAtual(regiaoSalva);
 
         console.log(`Novo mapa carregado: ${dadosMapa.tipo_cenario}`);
     } catch (erro) {
@@ -814,7 +837,10 @@ export async function trocarDeMapa() {
         if (!mapaAtualizado && typeof obterMapaPadrao === "function") {
             const mapaPadrao = obterMapaPadrao(proximoCenario);
             atualizarTelaComNovoMapa(mapaPadrao.matriz_mapa, mapaPadrao.tipo_cenario);
+            regiaoSalva = mapaPadrao.tipo_cenario;
         }
+        // Salva o progresso no Firebase
+        await salvarProgressoAtual(regiaoSalva);
     } finally {
         carregandoMapa = false;
     }

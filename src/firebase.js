@@ -7,7 +7,13 @@ import {
     updateProfile,
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyB2vf5FZMi6lg2FdwSy4gUk2rKceV4zWeo",
@@ -18,6 +24,8 @@ const firebaseConfig = {
     appId: "1:782317252421:web:c242e6bdabfb7bc50d982c",
     measurementId: "G-V48WRFPVM7"
 };
+
+//              Funções do Auth
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
@@ -89,4 +97,61 @@ export async function entrarComEmail(email, senha, nomeOpcional = "") {
 
 export async function sairDaConta() {
     await signOut(auth);
+}
+
+//              Funções do Firestore
+
+// Nome da coleção no Firestore onde fica salvo o progresso em andamento
+const COLECAO_PROGRESSO = "progressos";
+
+/**
+ * Salva o progresso da jornada em andamento no Firestore, indexado pelo e-mail do jogador.
+ *
+ * @param {string} email
+ * @param {object} estado
+ */
+export async function salvarProgressoFirebase(email, estado) {
+    const emailLimpo = normalizarEmail(email);
+    if (!emailLimpo || !estado) return;
+
+    const ref = doc(db, COLECAO_PROGRESSO, emailLimpo);
+    const payload = {
+        email: emailLimpo,
+        nome: estado.nome ?? estado.jogador?.nome ?? "",
+        regiaoAtual: estado.regiaoAtual ?? "Floresta",
+        ultimaAtualizacao: Date.now(),
+        jogador: estado.jogador ?? null,
+        narrativa: estado.narrativa ?? null,
+        faseAtual: estado.faseAtual ?? { ehChefe: false, chefeDerrotado: false, regiao: null }
+    };
+
+    await setDoc(ref, payload);
+}
+
+/**
+ * Carrega o progresso salvo no Firestore para o e-mail informado, ou null se não existir.
+ *
+ * @param {string} email
+ * @returns {Promise<object|null>}
+ */
+export async function carregarProgressoFirebase(email) {
+    const emailLimpo = normalizarEmail(email);
+    if (!emailLimpo) return null;
+
+    const ref = doc(db, COLECAO_PROGRESSO, emailLimpo);
+    const snapshot = await getDoc(ref);
+    return snapshot.exists() ? snapshot.data() : null;
+}
+
+/**
+ * Remove o progresso ativo quando o jogador morre ou inicia um novo jogo.
+ *
+ * @param {string} email
+ */
+export async function limparProgressoFirebase(email) {
+    const emailLimpo = normalizarEmail(email);
+    if (!emailLimpo) return;
+
+    const ref = doc(db, COLECAO_PROGRESSO, emailLimpo);
+    await deleteDoc(ref);
 }
