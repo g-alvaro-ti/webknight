@@ -208,4 +208,71 @@ export class Jogador extends Personagem {
     atacar(alvo){
         return this.calcularDanoBasico(alvo);
     }
+
+    /**
+     * Retorna um dicionário com os dados do jogador para persistência no Firebase.
+     */
+    exportarEstado() {
+        return {
+            nome: this.nome,
+            vida: this.vida,
+            vidaMax: this.vidaMax,
+            forca: this.forca,
+            defesa: this.defesa,
+            velocidade: this.velocidade,
+            nivel: this.#nivel,
+            experiencia_atual: this.#experiencia_atual,
+            max_experiencia: this.#max_experiencia,
+            inventario: this.#inventario.map((item) => item.id)
+        };
+    }
+
+    /**
+     * Restaura atributos, nível, experiência e inventário a partir dos dados salvos.
+     *
+     * @param {object} [dados={}]
+     */
+    restaurarEstado(dados = {}) {
+        if (typeof dados.nome === "string" && dados.nome.trim()) {
+            this.nome = dados.nome.trim();
+        }
+        if (typeof dados.vidaMax === "number") {
+            this.vidaMax = dados.vidaMax;
+        }
+        if (typeof dados.vida === "number") {
+            this.vida = dados.vida;
+        }
+        if (typeof dados.forca === "number") {
+            this.forca = dados.forca;
+        }
+        if (typeof dados.defesa === "number") {
+            this.defesa = dados.defesa;
+        }
+        if (typeof dados.velocidade === "number") {
+            this.velocidade = dados.velocidade;
+        }
+
+        if (typeof dados.nivel === "number") {
+            this.#nivel = Math.max(1, dados.nivel);
+        }
+        if (typeof dados.experiencia_atual === "number") {
+            this.#experiencia_atual = Math.max(0, dados.experiencia_atual);
+        }
+        if (typeof dados.max_experiencia === "number") {
+            this.#max_experiencia = Math.max(1, dados.max_experiencia);
+        }
+
+        this.#buffs = [];
+        this.limparInventario();
+
+        if (Array.isArray(dados.inventario)) {
+            for (const id of dados.inventario) {
+                try {
+                    this.adicionarItem(criarItem(id));
+                } catch (erro) {
+                    console.warn("Item ignorado ao restaurar inventário:", id, erro);
+                }
+            }
+        }
+    }
 }

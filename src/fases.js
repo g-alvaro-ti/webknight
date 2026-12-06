@@ -37,6 +37,32 @@ export function obterFaseAtual() {
     return faseAtual;
 }
 
+// Retorna os dados da fase atual para persistência no Firebase.
+export function exportarFaseAtual() {
+    return {
+        ehChefe: Boolean(faseAtual.ehChefe),
+        chefeDerrotado: Boolean(faseAtual.chefeDerrotado),
+        regiao: faseAtual.chefe?.regiao ?? null
+    };
+}
+
+// Restaura o estado de chefe salvo no Firebase ao continuar uma jornada.
+export function restaurarFaseAtual(dadosFase, regiaoFallback = "Floresta", chefesDerrotados = 0) {
+    if (!dadosFase?.ehChefe) {
+        reiniciarFaseAtual();
+        return faseAtual;
+    }
+
+    const regiao = dadosFase.regiao || regiaoFallback;
+    faseAtual = {
+        ehChefe: true,
+        chefe: new Chefe(regiao, chefesDerrotados),
+        chefeDerrotado: Boolean(dadosFase.chefeDerrotado)
+    };
+
+    return faseAtual;
+}
+
 // Limpa o estado de chefe quando uma nova jornada começa.
 export function reiniciarFaseAtual() {
     faseAtual = {
