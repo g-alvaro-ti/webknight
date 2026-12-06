@@ -118,11 +118,21 @@
                 <button class="btn-fechar" data-fechar="modal-jogar">X</button>
                 <h2>WEBKNIGHT</h2>
 
-                <p class="pergunta-gemini">O mapa e história devem ser gerados pelo Gemini?</p>
+                <div id="opcoes-save-jogar" hidden>
+                    <p id="resumo-save-jogar" class="pergunta-gemini"></p>
+                    <div class="botoes-modal-jogar">
+                        <button id="btn-continuar-jornada" class="btn-modal">CONTINUAR JORNADA</button>
+                        <button id="btn-novo-jogo" class="btn-modal btn-secundario">NOVO JOGO</button>
+                    </div>
+                </div>
 
-                <div class="botoes-modal-jogar">
-                    <button id="btn-modal-gemini-sim" class="btn-modal">SIM</button>
-                    <button id="btn-modal-gemini-nao" class="btn-modal btn-secundario">NÃO</button>
+                <div id="opcoes-gemini-jogar">
+                    <p class="pergunta-gemini">O mapa e história devem ser gerados pelo Gemini?</p>
+
+                    <div class="botoes-modal-jogar">
+                        <button id="btn-modal-gemini-sim" class="btn-modal">SIM</button>
+                        <button id="btn-modal-gemini-nao" class="btn-modal btn-secundario">NÃO</button>
+                    </div>
                 </div>
 
                 <p id="erro-sem-chave" class="mensagem-erro" hidden>Configure uma chave da API do Gemini no menu de configurações antes de gerar.</p>

@@ -1,6 +1,7 @@
 import {gerarMapa,adicionarSpriteAnimado} from "./mapa.js";
 import { STATUS_JOGADOR} from "./constants/personagens.js";
-import { obterFaseAtual } from "./fases.js";
+import { jogador, sincronizarPainelJogador, atualizarPainelJogador } from "./painel-jogador.js";
+import { obterFaseAtual, reiniciarFaseAtual, restaurarFaseAtual, prepararMapaDeChefe, aplicarVisualChefe } from "./fases.js";
 import { CELULAS_MAPA, CONFIG_GEMINI, LISTA_REGIOES, REGIOES, MAPAS_PADRAO, NARRATIVAS_PADRAO } from "./constants/prompt.js";
 
 export const lista_regiao = LISTA_REGIOES
@@ -235,6 +236,8 @@ async function gerarMapaGemini(cenarioSorteado = cenario_aleatorio(LISTA_REGIOES
         cenarioFinal
     );
 
+    atualizarPainelJogador(null, { regiao: cenarioFinal, mapasVisitados: 1 });
+
     return resultado;
 }
 
@@ -255,6 +258,8 @@ async function gerarMapaPadrao() {
     } catch (erro) {
         console.warn("Não foi possível iniciar a Narrativa.", erro);
     }
+
+    atualizarPainelJogador(null, { regiao: cenario, mapasVisitados: 1 });
 }
 
 // Caminho escolhido no modal do botão jogar: mapa e história gerados pelo Gemini.
@@ -333,7 +338,7 @@ function mapaMatrizValida(matriz) {
 }
 
 /** Retorna uma cópia de um dos mapas padrão locais para o cenário informado. */
-function obterMapaPadrao(cenario) {
+export function obterMapaPadrao(cenario) {
     const cenarioValido = MAPAS_PADRAO[cenario] ? cenario : REGIOES.FLORESTA;
     return {
         matriz_mapa: MAPAS_PADRAO[cenarioValido].map(linha => [...linha]),
@@ -393,30 +398,19 @@ export function obterNarrativa() {
 // Cria a narrativa para o jogador. A classe é carregada com import() dinâmico porque os
 // scripts do index.html são clássicos (sem type="module") e não aceitam "import" estático.
 // "dadosSalvos" é o objeto vindo do Firebase (resultado de narrativa.exportar()), se houver.
-async function iniciarNarrativa(jogador, dadosSalvos = null) {
+export async function iniciarNarrativa(jogadorAlvo = jogador, dadosSalvos = null) {
     const { Narrativa } = await import("./classes/Narrativa.js");
-    narrativa = new Narrativa(jogador);
+    narrativa = new Narrativa(jogadorAlvo);
     if (dadosSalvos) narrativa.restaurar(dadosSalvos);
     return narrativa;
 }
 
 // Garante que a narrativa exista antes de gerar um texto.
-// TEMPORÁRIO: usa um jogador provisório até o jogo criar o Jogador real e chamar iniciarNarrativa().
 async function garantirNarrativa() {
     if (narrativa)
         return narrativa;
-    
-    const { Jogador } = await import("./classes/Jogador.js");
-    
-    // Correção do valores fixos, agora é utilizado dados do arquivo de contantes.
-    return iniciarNarrativa(new Jogador(
-        STATUS_JOGADOR.nome,
-        STATUS_JOGADOR.vida,
-        STATUS_JOGADOR.forca,
-        STATUS_JOGADOR.defesa,
-        STATUS_JOGADOR.velocidade,
-        STATUS_JOGADOR.nivel
-    ));
+
+    return iniciarNarrativa(jogador);
 }
 
 // Chamada ao Gemini que retorna TEXTO SIMPLES.
@@ -464,7 +458,7 @@ async function chamar_gemini_texto(prompt) {
 }
 
 // Mostra o texto na área de narrativa da tela (.jogo-narrativa).
-function exibirNarrativa(texto) {
+export function exibirNarrativa(texto) {
     const elemento = document.querySelector(".jogo-narrativa");
     if (elemento) elemento.textContent = texto;
 }
@@ -526,4 +520,69 @@ export async function solicitarNovaNarrativa(cenario, mapasVisitados, descricaoM
     await garantirNarrativa();
     const { texto } = await gerarNarrativa({ tipoCenario: cenario, descricaoMapa });
     return texto;
+}
+
+/**
+ * Restaura uma jornada salva no Firebase (jogador, inventário, narrativa, região e chefe).
+ *
+ * @param {object} dadosSalvos
+ */
+export async function continuarJornadaSalva(dadosSalvos) {
+    if (!dadosSalvos) return;
+
+    if (dadosSalvos.jogador) {
+        jogador.restaurarEstado(dadosSalvos.jogador);
+    }
+
+    const narrativaRestaurada = await iniciarNarrativa(jogador, dadosSalvos.narrativa ?? null);
+    const regiao = dadosSalvos.regiaoAtual || REGIOES.FLORESTA;
+    const fase = restaurarFaseAtual(
+        dadosSalvos.faseAtual,
+        regiao,
+        narrativaRestaurada?.chefesDerrotados ?? 0
+    );
+
+    const mapaBase = obterMapaPadrao(regiao);
+    const matriz = (fase.ehChefe && !fase.chefeDerrotado)
+        ? prepararMapaDeChefe(mapaBase.matriz_mapa)
+        : mapaBase.matriz_mapa;
+
+    gerarMapa(matriz, regiao);
+    if (fase.ehChefe && !fase.chefeDerrotado) {
+        aplicarVisualChefe();
+    }
+
+    sincronizarPainelJogador();
+    atualizarPainelJogador(null, {
+        regiao,
+        mapasVisitados: (narrativaRestaurada?.transicoes ?? 0) + 1
+    });
+
+    const historico = narrativaRestaurada?.historico ?? [];
+    const ultimoTrecho = historico.length > 0
+        ? historico[historico.length - 1]
+        : NARRATIVAS_PADRAO[regiao];
+    exibirNarrativa(ultimoTrecho);
+}
+
+/**
+ * Reinicia jogador, fase e narrativa antes de iniciar uma nova jornada.
+ */
+export async function reiniciarEstadoNovoJogo() {
+    const nomeAtual = jogador.nome || STATUS_JOGADOR.nome;
+    jogador.restaurarEstado({
+        nome: nomeAtual,
+        vida: STATUS_JOGADOR.vida,
+        vidaMax: STATUS_JOGADOR.vida,
+        forca: STATUS_JOGADOR.forca,
+        defesa: STATUS_JOGADOR.defesa,
+        velocidade: STATUS_JOGADOR.velocidade,
+        nivel: STATUS_JOGADOR.nivel,
+        experiencia_atual: 0,
+        max_experiencia: 100,
+        inventario: ["porcao-cura"]
+    });
+    reiniciarFaseAtual();
+    await iniciarNarrativa(jogador, null);
+    sincronizarPainelJogador();
 }

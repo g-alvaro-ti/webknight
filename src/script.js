@@ -1,13 +1,17 @@
 import {
     observarAutenticacao,
+    obterUsuarioAtual,
     obterNomeUsuario,
     cadastrarComEmail,
     entrarComEmail,
     sairDaConta,
-    traduzirErroAuth
+    traduzirErroAuth,
+    carregarProgressoFirebase,
+    limparProgressoFirebase
 } from "./firebase.js";
 import { jogador, sincronizarPainelJogador } from "./painel-jogador.js";
 import { STATUS_JOGADOR } from "./constants/personagens.js";
+import { continuarJornadaSalva, reiniciarEstadoNovoJogo } from "./prompt.js";
 
 function inicio(){
 
@@ -15,6 +19,7 @@ function inicio(){
 
 let modalJogar = null;
 let modoCadastro = false;
+let saveEmAndamento = null;
 
 export function exibirTelaInicial(estado) {
     const telaInicial = document.querySelector("#tela-inicial");
@@ -108,15 +113,89 @@ document.addEventListener("DOMContentLoaded", () => {
     // Evento do botão iniciar
     modalJogar = document.querySelector("#modal-jogar");
     const botaoIniciar = document.querySelector("#btn-iniciar");
+    const opcoesSaveJogar = document.querySelector("#opcoes-save-jogar");
+    const opcoesGeminiJogar = document.querySelector("#opcoes-gemini-jogar");
+    const resumoSaveJogar = document.querySelector("#resumo-save-jogar");
+    const btnContinuarJornada = document.querySelector("#btn-continuar-jornada");
+    const btnNovoJogo = document.querySelector("#btn-novo-jogo");
 
     if (botaoIniciar) {
-        botaoIniciar.addEventListener("click", () => {
+        botaoIniciar.addEventListener("click", async () => {
             const erroSemChave = document.querySelector("#erro-sem-chave");
+            const msgSucesso = document.querySelector("#mensagem-sucesso");
             if (erroSemChave) erroSemChave.hidden = true;
+            if (msgSucesso) msgSucesso.hidden = true;
+
+            saveEmAndamento = null;
+            if (opcoesSaveJogar) opcoesSaveJogar.hidden = true;
+            if (opcoesGeminiJogar) opcoesGeminiJogar.hidden = false;
+
+            const usuario = obterUsuarioAtual();
+            if (usuario?.email) {
+                try {
+                    const save = await carregarProgressoFirebase(usuario.email);
+                    if (save && save.jogador) {
+                        saveEmAndamento = save;
+                        const nivelSalvo = save.jogador?.nivel ?? 1;
+                        const regiaoSalva = save.regiaoAtual || "Floresta";
+                        if (resumoSaveJogar) {
+                            resumoSaveJogar.textContent = `Jornada salva encontrada (Nível ${nivelSalvo} - ${regiaoSalva}). Deseja continuar ou iniciar um novo jogo?`;
+                        }
+                        if (opcoesSaveJogar) opcoesSaveJogar.hidden = false;
+                        if (opcoesGeminiJogar) opcoesGeminiJogar.hidden = true;
+                    }
+                } catch (erro) {
+                    console.warn("Não foi possível verificar progresso salvo no Firebase:", erro);
+                }
+            }
 
             // Mostra o modal com as opções antes de entrar no jogo
             modalJogar.hidden = false;
+        });
+    }
 
+    
+    if (btnContinuarJornada) {
+        btnContinuarJornada.addEventListener("click", async () => {
+            if (!saveEmAndamento) return;
+
+            // Desativa os botões enquanto é carregado os dados
+            btnContinuarJornada.disabled = true;
+            if (btnNovoJogo) btnNovoJogo.disabled = true;
+
+            try {
+                await continuarJornadaSalva(saveEmAndamento);
+                entrarNoJogo();
+            } catch (erro) {
+                console.error("Erro ao continuar jornada salva:", erro);
+            } finally {
+                btnContinuarJornada.disabled = false;
+                if (btnNovoJogo) btnNovoJogo.disabled = false;
+            }
+        });
+    }
+
+    if (btnNovoJogo) {
+        btnNovoJogo.addEventListener("click", async () => {
+            btnNovoJogo.disabled = true;
+            if (btnContinuarJornada) btnContinuarJornada.disabled = true;
+
+            try {
+                const usuario = obterUsuarioAtual();
+                if (usuario?.email) {
+                    await limparProgressoFirebase(usuario.email);
+                }
+                saveEmAndamento = null;
+                await reiniciarEstadoNovoJogo();
+
+                if (opcoesSaveJogar) opcoesSaveJogar.hidden = true;
+                if (opcoesGeminiJogar) opcoesGeminiJogar.hidden = false;
+            } catch (erro) {
+                console.error("Erro ao iniciar novo jogo:", erro);
+            } finally {
+                btnNovoJogo.disabled = false;
+                if (btnContinuarJornada) btnContinuarJornada.disabled = false;
+            }
         });
     }
 
