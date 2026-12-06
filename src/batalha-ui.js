@@ -558,20 +558,49 @@ export function alternarBotoesBatalha(habilitado) {
     });
 }
 
+function batalha_eventos(acoesBotoes,evento){
+    if(evento === "click"){
+        acoesBotoes.forEach(([seletor, manipulador]) => {
+            const botao = document.querySelector(`#tela-batalha ${seletor}`);
+            if (botao) {
+                botao.addEventListener(evento, manipulador);
+            }
+        });
+    }
+    if(evento == "keydown"){
+        let acaoEmExecucao = false;
+        document.addEventListener("keydown",async (evento) => {
+            if (acaoEmExecucao || evento.repeat) return;
+
+            const acao = acoesBotoes.find(
+                ([seletor, manipulador, tecla]) => tecla === evento.code
+            );
+            if (acao) {
+                acaoEmExecucao = true;
+                const [seletor, manipulador] = acao;
+                try{
+                    await manipulador();
+                }
+                finally {
+                    acaoEmExecucao = false;
+                }
+            }
+        });
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const acoesBotoes = [
-        [".batalha-btn-atacar", aoClicarAtacar],
-        [".batalha-btn-defender", aoClicarDefender],
-        [".batalha-btn-item", aoClicarItem],
-        [".batalha-btn-fugir", aoClicarFugir]
+        [".batalha-btn-atacar", aoClicarAtacar,"Digit1"],
+        [".batalha-btn-defender", aoClicarDefender,"Digit2"],
+        [".batalha-btn-item", aoClicarItem,"Digit3"],
+        [".batalha-btn-fugir", aoClicarFugir,"Digit4"]
     ];
+    const clique = "click";
+    const teclado = "keydown";
+    batalha_eventos(acoesBotoes,clique);
+    batalha_eventos(acoesBotoes,teclado);
 
-    acoesBotoes.forEach(([seletor, manipulador]) => {
-        const botao = document.querySelector(`#tela-batalha ${seletor}`);
-        if (botao) {
-            botao.addEventListener("click", manipulador);
-        }
-    });
 
     // Recebe o item selecionado e deixa o motor executar seu efeito e o turno.
     document.addEventListener(EVENTO_ITEM_SELECIONADO, async (evento) => {

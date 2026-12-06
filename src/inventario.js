@@ -75,6 +75,12 @@ function criarOverlayInventario() {
     btnFechar.textContent = "❮ Fechar";
     btnFechar.title = "Fechar inventário";
     btnFechar.addEventListener("click", fecharInventario);
+    document.addEventListener("keydown", evento =>{
+        if (evento.code ===  "Escape" && !evento.repeat) {
+            console.log("Esc");
+            fecharInventario();
+        }
+    });
 
     header.appendChild(titulo);
     header.appendChild(btnFechar);
