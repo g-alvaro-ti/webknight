@@ -283,6 +283,10 @@ export function moverJogador(dx, dy) {
 
     const modalEvolucao = document.getElementById("modal-evolucao");
     if (modalEvolucao && !modalEvolucao.hidden) return false;
+
+    const modalDiario = document.getElementById("modal-diario");
+    if (modalDiario && !modalDiario.hidden) return false;
+
     if (!jogadorElemento) return false;
 
     const novaLinha  = jogadorPosicao.linha  + dy;
@@ -544,6 +548,49 @@ document.addEventListener("keyup", (evento) => {
 
 // Loop contínuo (para segurar tecla)
 setInterval(tentarMover, 16);
+
+// Controles direcionais na tela (D-Pad) para telas menores / touch
+function inicializarDPad() {
+    const botoesDPad = document.querySelectorAll("#dpad-controles .dpad-btn");
+    if (!botoesDPad.length) return;
+
+    botoesDPad.forEach((botao) => {
+        let timerRepeticao = null;
+
+        const pararRepeticao = () => {
+            if (timerRepeticao !== null) {
+                clearInterval(timerRepeticao);
+                timerRepeticao = null;
+            }
+            botao.classList.remove("ativa");
+        };
+
+        const acionarDirecao = () => {
+            const dx = Number(botao.dataset.dx) || 0;
+            const dy = Number(botao.dataset.dy) || 0;
+            const agora = Date.now();
+            if (agora - ultimoTempoMovimento < CONFIG_MAPA.DELAY_MOVIMENTO_MS) return;
+
+            if (moverJogador(dx, dy)) {
+                ultimoTempoMovimento = agora;
+            }
+        };
+
+        botao.addEventListener("pointerdown", (evento) => {
+            evento.preventDefault();
+            pararRepeticao();
+            botao.classList.add("ativa");
+            acionarDirecao();
+            timerRepeticao = setInterval(acionarDirecao, CONFIG_MAPA.DELAY_MOVIMENTO_MS);
+        });
+
+        botao.addEventListener("pointerup", pararRepeticao);
+        botao.addEventListener("pointercancel", pararRepeticao);
+        botao.addEventListener("pointerleave", pararRepeticao);
+    });
+}
+
+inicializarDPad();
 
 
 // Adicionando spritesheets

@@ -1,5 +1,27 @@
 import { Jogador } from "./classes/Jogador.js";
 import { STATUS_JOGADOR } from "./constants/personagens.js";
+
+let obter_narrativa = null;
+let fase_Chefe = null;
+let obterFaseAtual = null;
+let transicoesChefe = 5;
+let promessaModulos = null;
+
+function carregarModulosAuxiliares() {
+    if (!promessaModulos) {
+        promessaModulos = Promise.all([
+            import("./prompt.js"),
+            import("./fases.js"),
+            import("./classes/Narrativa.js")
+        ]).then(([promptMod, fasesMod, narrativaMod]) => {
+            obter_narrativa = promptMod.obterNarrativa;
+            fase_Chefe = fasesMod.faseEhChefe;
+            obterFaseAtual = fasesMod.obterFaseAtual;
+            transicoesChefe = narrativaMod.TRANSICOES_ATE_CHEFE ?? 5;
+        });
+    }
+    return promessaModulos;
+}
 // ============================================================
 // painel-jogador.js  —  src/painel_informacoes/
 // Painel lateral esquerdo + colapso em telas pequenas.
@@ -16,17 +38,17 @@ export let jogador = new Jogador(
     0
 );
 const dadosJogador = {
-    vida:        { atual: jogador.vida, max: jogador.vidaMax },
-    forca:       { atual: jogador.forca, max: jogador.forca },
-    defesa:      { atual: jogador.defesa, max: jogador.defesa },
-    velocidade:  { atual: jogador.velocidade, max: jogador.velocidade },
-    nivel:       jogador.nivel,
+    vida: { atual: jogador.vida, max: jogador.vidaMax },
+    forca: { atual: jogador.forca, max: jogador.forca },
+    defesa: { atual: jogador.defesa, max: jogador.defesa },
+    velocidade: { atual: jogador.velocidade, max: jogador.velocidade },
+    nivel: jogador.nivel,
     experiencia: { atual: jogador.experiencia_atual, max: jogador.max_experiencia }
 };
 
 // ---- Dados de localização de exemplo ----
 const dadosLocalizacao = {
-    regiao:         "Floresta",
+    regiao: "Floresta",
     mapasVisitados: 1
 };
 
@@ -40,7 +62,7 @@ function criarPainelJogador() {
 
     // ---- Botão minimalista de expandir (só visível em telas pequenas) ----
     const btnToggle = document.createElement("button");
-    btnToggle.id    = "painel-btn-toggle";
+    btnToggle.id = "painel-btn-toggle";
     btnToggle.title = "Abrir informações do jogador";
     btnToggle.textContent = "❯";
     btnToggle.addEventListener("click", expandirPainel);
@@ -113,14 +135,19 @@ function criarPainelJogador() {
                     <span class="painel-info-chave">Mapas</span>
                     <span class="painel-info-valor" id="painel-mapas-visitados">—</span>
                 </div>
+                <div class="painel-chefe-contador" id="painel-chefe-contador">Chefe em: 5 cenários</div>
             </div>
         </div>
+
+        <button type="button" id="painel-btn-diario" class="painel-btn-diario" title="Abrir diário da jornada">📖 Diário</button>
     `;
 
     telaJogo.appendChild(painel);
 
     // Vincula o botão de recolher após o painel existir no DOM
     document.getElementById("painel-btn-colapsar").addEventListener("click", colapsarPainel);
+    document.getElementById("painel-btn-diario").addEventListener("click", abrirModalDiario);
+    inicializarModalDiario();
 }
 
 // ============================================================
@@ -128,8 +155,8 @@ function criarPainelJogador() {
 // ============================================================
 
 function expandirPainel() {
-    const painel      = document.getElementById("painel-jogador");
-    const btnToggle   = document.getElementById("painel-btn-toggle");
+    const painel = document.getElementById("painel-jogador");
+    const btnToggle = document.getElementById("painel-btn-toggle");
     const btnColapsar = document.getElementById("painel-btn-colapsar");
     if (!painel) return;
 
@@ -139,8 +166,8 @@ function expandirPainel() {
 }
 
 function colapsarPainel() {
-    const painel      = document.getElementById("painel-jogador");
-    const btnToggle   = document.getElementById("painel-btn-toggle");
+    const painel = document.getElementById("painel-jogador");
+    const btnToggle = document.getElementById("painel-btn-toggle");
     const btnColapsar = document.getElementById("painel-btn-colapsar");
     if (!painel) return;
 
@@ -165,10 +192,10 @@ const BREAKPOINT_PAINEL = 1130;
 let _eraGrande = null;
 
 function ajustarLayoutPainel() {
-    const painel      = document.getElementById("painel-jogador");
-    const btnToggle   = document.getElementById("painel-btn-toggle");
+    const painel = document.getElementById("painel-jogador");
+    const btnToggle = document.getElementById("painel-btn-toggle");
     const btnColapsar = document.getElementById("painel-btn-colapsar");
-    const telaJogo    = document.querySelector("#tela-jogo");
+    const telaJogo = document.querySelector("#tela-jogo");
     if (!painel || !btnToggle || !btnColapsar || !telaJogo) return;
 
     const telaPequena = telaJogo.clientWidth < BREAKPOINT_PAINEL;
@@ -188,7 +215,7 @@ function ajustarLayoutPainel() {
 
         // Sincroniza visibilidade dos botões com o estado do painel
         const oculto = painel.classList.contains("painel-oculto");
-        btnToggle.classList.toggle("visivel",   oculto);
+        btnToggle.classList.toggle("visivel", oculto);
         btnColapsar.classList.toggle("visivel", !oculto);
 
         _eraGrande = false;
@@ -222,28 +249,127 @@ function atualizarAtributosJogador(dados) {
         const barra = document.getElementById(`barra-${attr}`);
         const valor = document.getElementById(`valor-${attr}`);
 
-        if (barra) barra.style.width  = `${porcentagem}%`;
-        if (valor) valor.textContent  = `${atual} / ${max}`;
+        if (barra) barra.style.width = `${porcentagem}%`;
+        if (valor) valor.textContent = `${atual} / ${max}`;
+    });
+}
+
+// ---- Atualiza o contador regressivo até o próximo Chefe ----
+function atualizarContadorChefe() {
+    const chefe_html = document.getElementById("painel-chefe-contador");
+    if (!chefe_html) return;
+
+    let isChefe = false;
+    let chefeDerrotado = false;
+    let transicoes = 0;
+
+    if (fase_Chefe && obterFaseAtual &&obter_narrativa) {
+        isChefe = Boolean(fase_Chefe());
+        chefeDerrotado = Boolean(obterFaseAtual()?.chefeDerrotado);
+        transicoes =obter_narrativa()?.transicoes ?? 0;
+    }
+
+    chefe_html.classList.remove("chefe-ativo", "chefe-derrotado");
+
+    if (isChefe) {
+        if (chefeDerrotado) {
+            chefe_html.textContent = "Chefe derrotado!";
+            chefe_html.classList.add("chefe-derrotado");
+        } else {
+            chefe_html.textContent = "FASE DE CHEFE!";
+            chefe_html.classList.add("chefe-ativo");
+        }
+        return;
+    }
+
+    const faltam = transicoesChefe - (transicoes % transicoesChefe);
+    chefe_html.textContent = faltam === 1
+        ? "Chefe em: 1 cenário"
+        : `Chefe em: ${faltam} cenários`;
+}
+
+// ---- Modal de Diário (histórico da Narrativa) ----
+async function abrirModalDiario() {
+    const modal = document.getElementById("modal-diario");
+    const lista = document.getElementById("diario-lista");
+    if (!modal || !lista) return;
+
+    await carregarModulosAuxiliares();
+    const historico =obter_narrativa?.()?.historico ?? [];
+
+    lista.innerHTML = "";
+
+    if (historico.length === 0) {
+        const vazio = document.createElement("p");
+        vazio.className = "diario-vazio";
+        vazio.textContent = "Nenhum trecho registrado ainda nesta jornada.";
+        lista.appendChild(vazio);
+    } else {
+        historico.forEach((trecho, indice) => {
+            const item = document.createElement("div");
+            item.className = "diario-item";
+
+            const num = document.createElement("span");
+            num.className = "diario-indice";
+            num.textContent = `#${indice + 1}`;
+
+            const texto = document.createElement("p");
+            texto.className = "diario-texto";
+            texto.textContent = trecho;
+
+            item.appendChild(num);
+            item.appendChild(texto);
+            lista.appendChild(item);
+        });
+    }
+
+    modal.hidden = false;
+}
+
+function fecharModalDiario() {
+    const modal = document.getElementById("modal-diario");
+    if (modal) modal.hidden = true;
+}
+
+function inicializarModalDiario() {
+    const modal = document.getElementById("modal-diario");
+    const btnFechar = document.getElementById("btn-fechar-diario");
+    if (!modal) return;
+
+    if (btnFechar) {
+        btnFechar.addEventListener("click", fecharModalDiario);
+    }
+
+    modal.addEventListener("click", (evento) => {
+        if (evento.target === modal) fecharModalDiario();
+    });
+
+    document.addEventListener("keydown", (evento) => {
+        if (evento.key === "Escape" && !modal.hidden) {
+            fecharModalDiario();
+        }
     });
 }
 
 // ---- Atualiza a localização no painel ----
 function atualizarLocalizacao(dados) {
-    const elRegiao = document.getElementById("painel-regiao");
-    const elMapas  = document.getElementById("painel-mapas-visitados");
+    const Regiao = document.getElementById("painel-regiao");
+    const Mapas = document.getElementById("painel-mapas-visitados");
 
-    if (elRegiao && dados.regiao !== undefined)
-        elRegiao.textContent = dados.regiao;
+    if (Regiao && dados.regiao !== undefined)
+        Regiao.textContent = dados.regiao;
 
-    if (elMapas && dados.mapasVisitados !== undefined)
-        elMapas.textContent = dados.mapasVisitados;
+    if (Mapas && dados.mapasVisitados !== undefined)
+        Mapas.textContent = dados.mapasVisitados;
+
+    atualizarContadorChefe();
 }
 
 // ---- Função principal: atualiza TODO o painel de uma vez ----
 // Chame sempre que jogador ou localização mudarem.
 // Parâmetros opcionais; se omitidos, usa os dados internos de exemplo.
 export function atualizarPainelJogador(novosDadosJogador, novosDadosLocalizacao) {
-    if (novosDadosJogador)     Object.assign(dadosJogador,     novosDadosJogador);
+    if (novosDadosJogador) Object.assign(dadosJogador, novosDadosJogador);
     if (novosDadosLocalizacao) Object.assign(dadosLocalizacao, novosDadosLocalizacao);
 
     atualizarAtributosJogador(dadosJogador);
@@ -255,11 +381,11 @@ export function atualizarPainelJogador(novosDadosJogador, novosDadosLocalizacao)
  */
 export function sincronizarPainelJogador() {
     atualizarPainelJogador({
-        vida:        { atual: jogador.vida, max: jogador.vidaMax },
-        forca:       { atual: jogador.forca, max: jogador.forca },
-        defesa:      { atual: jogador.defesa, max: jogador.defesa },
-        velocidade:  { atual: jogador.velocidade, max: jogador.velocidade },
-        nivel:       jogador.nivel,
+        vida: { atual: jogador.vida, max: jogador.vidaMax },
+        forca: { atual: jogador.forca, max: jogador.forca },
+        defesa: { atual: jogador.defesa, max: jogador.defesa },
+        velocidade: { atual: jogador.velocidade, max: jogador.velocidade },
+        nivel: jogador.nivel,
         experiencia: { atual: jogador.experiencia_atual, max: jogador.max_experiencia }
     });
 }
@@ -278,3 +404,6 @@ export function notificarMudancaMapa(novaRegiao) {
 criarPainelJogador();
 atualizarPainelJogador();
 ajustarLayoutPainel(); // aplica o layout correto já no carregamento
+document.addEventListener("DOMContentLoaded", () => {
+    carregarModulosAuxiliares().then(atualizarContadorChefe);
+});

@@ -223,6 +223,15 @@
                 Você acordou em uma FLORESTA escura, sem saber como chegou ali. Ao seu redor, você vê árvores altas e sombras misteriosas. De repente, você ouve um rugido distante e percebe que não está sozinho. 
             </div>
         </div>
+
+        <!-- Controles direcionais (D-Pad) para telas menores / touch -->
+        <div id="dpad-controles" class="dpad-controles" aria-label="Controles direcionais">
+            <button type="button" class="dpad-btn dpad-cima" data-dx="0" data-dy="-1" aria-label="Mover para cima">▲</button>
+            <button type="button" class="dpad-btn dpad-esquerda" data-dx="-1" data-dy="0" aria-label="Mover para esquerda">◀</button>
+            <div class="dpad-centro" aria-hidden="true"></div>
+            <button type="button" class="dpad-btn dpad-direita" data-dx="1" data-dy="0" aria-label="Mover para direita">▶</button>
+            <button type="button" class="dpad-btn dpad-baixo" data-dx="0" data-dy="1" aria-label="Mover para baixo">▼</button>
+        </div>
     </section>
 
     <!-- Interface da batalha de turnos -->
@@ -350,6 +359,15 @@
                     <button type="button" id="btn-evoluir-velocidade" class="modal-evolucao-btn modal-evolucao-btn-velocidade" aria-label="Evoluir Velocidade">+</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal de Diário da Jornada -->
+    <div id="modal-diario" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-diario-titulo" hidden>
+        <div class="modal-conteudo modal-diario-conteudo">
+            <button type="button" class="btn-fechar" id="btn-fechar-diario" aria-label="Fechar diário">X</button>
+            <h2 id="modal-diario-titulo">DIÁRIO DA JORNADA</h2>
+            <div id="diario-lista" class="diario-lista"></div>
         </div>
     </div>
 

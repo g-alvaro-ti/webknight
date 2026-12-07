@@ -175,3 +175,110 @@
     text-align: right;
     word-break: break-word;
 }
+
+/* ---- Contador regressivo até o próximo Chefe ---- */
+.painel-chefe-contador {
+    margin-top: 2px;
+    padding-top: 6px;
+    border-top: 1px solid var(--cor-cinza1);
+    font-size: clamp(0.5rem, 0.78vw, 0.6rem);
+    font-weight: bold;
+    text-align: center;
+    color: #f4d58d;
+    text-shadow: 0px 1px rgba(0, 0, 0, 0.8);
+    letter-spacing: 0.4px;
+}
+
+.painel-chefe-contador.chefe-ativo {
+    color: #ff5c5c;
+    text-shadow: 0px 0px 6px rgba(255, 42, 42, 0.8);
+    animation: pulso-chefe 1.2s ease-in-out infinite;
+}
+
+.painel-chefe-contador.chefe-derrotado {
+    color: #7ee081;
+}
+
+@keyframes pulso-chefe {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.65; }
+}
+
+/* ---- Botão Diário no painel lateral ---- */
+.painel-btn-diario {
+    width: 100%;
+    cursor: pointer;
+
+    font-family: 'Silkscreen', monospace;
+    font-size: clamp(0.52rem, 0.82vw, 0.65rem);
+    font-weight: bold;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0px 1px rgba(255, 0, 0, 0.6);
+
+    background-color: var(--cor-escuro2);
+    border: 3px solid var(--cor-cinza2);
+    outline: 3px solid var(--cor-cinza1);
+    border-radius: 5px;
+    box-shadow: 0px 5px var(--cor-cinza1);
+    padding: clamp(6px, 0.9vh, 9px) 8px;
+
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.painel-btn-diario:hover {
+    background-color: var(--cor-vermelho);
+}
+
+.painel-btn-diario:active {
+    transform: translateY(2px);
+    box-shadow: 0px 3px var(--cor-cinza1);
+}
+
+/* ---- Modal de Diário da Jornada ---- */
+.modal-diario-conteudo {
+    max-width: 580px;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.diario-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    max-height: 55vh;
+    padding-right: 6px;
+}
+
+.diario-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    background-color: #191420;
+    border: 2px solid #a17b43;
+    border-radius: 4px;
+}
+
+.diario-indice {
+    font-size: 10px;
+    color: #f4d58d;
+    letter-spacing: 1px;
+}
+
+.modal-conteudo .diario-texto {
+    margin-bottom: 0;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.6;
+    color: white;
+}
+
+.modal-conteudo .diario-vazio {
+    margin-bottom: 0;
+    text-align: center;
+    color: var(--cor-cinza2);
+}
