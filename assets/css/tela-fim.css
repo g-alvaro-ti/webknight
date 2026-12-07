@@ -1,5 +1,5 @@
 /* ============================================================
-   tela-fim.css — Tela de fim de jogo (derrota) e placar
+   tela-fim.css — Tela de fim de jogo (derrota) e placar global
    O conteúdo da #tela-fim é criado por src/fim-de-jogo.js.
    ============================================================ */
 
@@ -8,7 +8,9 @@
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 40px 16px;
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 40px 16px 56px;
     background: radial-gradient(circle at 50% 0%, #4a1226 0%, #1a0710 60%, #0b0306 100%);
     color: #f2e9d8;
 }
@@ -49,12 +51,14 @@
 
 .fim-caixa {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 14px 8px;
     background: rgba(0, 0, 0, 0.45);
     border: 3px solid #d9c65b;
+    box-shadow: 4px 4px 0 #000;
 }
 
 .fim-rotulo {
@@ -65,6 +69,7 @@
 .fim-valor {
     font-size: clamp(22px, 5vw, 34px);
     color: #d9c65b;
+    overflow-wrap: anywhere;
 }
 
 .fim-novo-recorde {
@@ -77,7 +82,7 @@
     to { visibility: hidden; }
 }
 
-/* ---- Resumo da partida ---- */
+/* ---- Resumo da partida (quantidade de cada ação e pontos que rendeu) ---- */
 .fim-resumo {
     list-style: none;
     width: 100%;
@@ -89,11 +94,19 @@
 .fim-resumo li {
     display: flex;
     justify-content: space-between;
+    gap: 12px;
     padding: 6px 10px;
+    text-align: left;
     background: rgba(255, 255, 255, 0.06);
 }
 
-/* ---- Placar ---- */
+/* Pontos de cada linha, à direita */
+.fim-resumo li span:last-child {
+    flex-shrink: 0;
+    color: #d9c65b;
+}
+
+/* ---- Placar global ---- */
 .fim-placar-titulo {
     margin-top: 10px;
     font-size: 18px;
@@ -109,28 +122,59 @@
 
 .fim-placar-item {
     display: grid;
-    grid-template-columns: 48px 1fr auto;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
     gap: 8px;
     padding: 8px 10px;
     font-size: 12px;
     text-align: left;
     background: rgba(0, 0, 0, 0.35);
+    /* Borda transparente em todas as linhas: o destaque do jogador não desloca o texto */
+    border-left: 4px solid transparent;
 }
 
-/* Linha da partida que acabou de terminar */
+/* Nome muito longo vira "..." em vez de quebrar a linha */
+.fim-placar-item span:nth-child(2) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Pontuação alinhada à direita */
+.fim-placar-item span:last-child {
+    text-align: right;
+    color: #d9c65b;
+}
+
+/* Top 3: só o número da posição muda de cor (ouro, prata e bronze) */
+.fim-placar-item:nth-child(1) span:first-child { color: #ffd700; }
+.fim-placar-item:nth-child(2) span:first-child { color: #c0c0c0; }
+.fim-placar-item:nth-child(3) span:first-child { color: #cd7f32; }
+
+/* Linha do próprio jogador no placar global (o recorde dele) */
 .fim-placar-atual {
     background: rgba(217, 198, 91, 0.25);
-    border-left: 4px solid #d9c65b;
+    border-left-color: #d9c65b;
     color: #ffffff;
 }
 
+/* Também usado para mensagens dentro do placar:
+   "Carregando...", "...", "Nenhuma pontuação..." e erro de carregamento */
 .fim-placar-separador {
+    padding: 8px 10px;
+    font-size: 12px;
+    text-align: center;
     color: #c9b9a0;
 }
 
 .fim-posicao {
     font-size: 12px;
+    line-height: 1.5;
     color: #c9b9a0;
+}
+
+/* Parágrafo vazio ainda ocuparia espaço por causa do gap do container */
+.fim-posicao:empty {
+    display: none;
 }
 
 /* ---- Botão ---- */
@@ -150,7 +194,55 @@
     background: #ffe066;
 }
 
+.fim-botao:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+}
+
 .fim-botao:active {
     transform: translate(2px, 2px);
     box-shadow: 2px 2px 0 #000;
+}
+
+/* ---- Telas pequenas ---- */
+@media (max-width: 480px) {
+    #tela-fim {
+        padding: 24px 12px 40px;
+    }
+
+    .fim-pontuacao {
+        gap: 10px;
+    }
+
+    .fim-placar-item {
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        gap: 6px;
+        padding: 8px;
+        font-size: 11px;
+    }
+}
+
+/* ---- Quem prefere menos movimento não recebe o texto piscando ---- */
+@media (prefers-reduced-motion: reduce) {
+    .fim-novo-recorde {
+        animation: none;
+    }
+}
+
+/* ---- Placar global no menu inicial (modal) ---- */
+#modal-placar .fim-placar {
+    max-height: 60vh;
+    overflow-y: auto;
+    margin-top: 12px;
+    padding: 8px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #f2e9d8;
+}
+
+#placar-menu-mais[hidden] {
+    display: none !important;
+}
+
+#placar-menu-mais {
+    margin-top: 12px;
 }

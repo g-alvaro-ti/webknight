@@ -12,7 +12,15 @@ import {
     doc,
     setDoc,
     getDoc,
-    deleteDoc
+    deleteDoc,
+    collection,
+    getDocs,
+    query,
+    orderBy,
+    limit,
+    where,
+    getCountFromServer,
+    startAfter
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -154,4 +162,100 @@ export async function limparProgressoFirebase(email) {
 
     const ref = doc(db, COLECAO_PROGRESSO, emailLimpo);
     await deleteDoc(ref);
+}
+
+//              Placar global (coleção "placar")
+
+// Cada documento guarda só { nome, pontuacao } e usa o uid do jogador como ID.
+// Foi utilizado o uid (e não o e-mail) para o e-mail dos jogadores não ficar visível no placar.
+const COLECAO_PLACAR = "placar";
+
+/**
+ * Guarda a pontuação do jogador no placar global, mas só se for maior que o recorde dele.
+ *
+ * @param {import("firebase/auth").User} usuario - Usuário logado (precisa ter uid).
+ * @param {string} nome - Nome exibido no placar.
+ * @param {number} pontuacao - Pontuação da partida que acabou de terminar.
+ * @returns {Promise<{recorde: number, novoRecorde: boolean}|null>} null se não houver usuário logado.
+ */
+export async function salvarRecordeGlobal(usuario, nome, pontuacao) {
+    if (!usuario?.uid) return null;
+
+    const ref = doc(db, COLECAO_PLACAR, usuario.uid);
+    const snapshot = await getDoc(ref);
+
+    const recordeAnterior = snapshot.exists() ? Number(snapshot.data().pontuacao) || 0 : 0;
+    const novoRecorde = pontuacao > recordeAnterior;
+
+    // Só escreve na primeira vez do jogador ou quando ele bate o próprio recorde.
+    if (!snapshot.exists() || novoRecorde) {
+        await setDoc(ref, { nome, pontuacao: Math.max(pontuacao, recordeAnterior) });
+    }
+
+    return { recorde: Math.max(pontuacao, recordeAnterior), novoRecorde };
+}
+
+/**
+ * Busca as maiores pontuações do placar global, da maior para a menor.
+ *
+ * @param {number} [tamanho=10] - Quantas linhas trazer.
+ * @returns {Promise<Array<{id: string, nome: string, pontuacao: number}>>}
+ */
+export async function carregarPlacarGlobal(tamanho = 10) {
+    const consulta = query(
+        collection(db, COLECAO_PLACAR),
+        orderBy("pontuacao", "desc"),
+        limit(tamanho)
+    );
+    const snapshot = await getDocs(consulta);
+
+    return snapshot.docs.map((documento) => ({
+        id: documento.id,
+        nome: documento.data().nome ?? "Aventureiro",
+        pontuacao: documento.data().pontuacao ?? 0
+    }));
+}
+
+/**
+ * Calcula a posição de uma pontuação no placar global
+ * (1 + quantos jogadores têm pontuação maior).
+ *
+ * @param {number} pontuacao
+ * @returns {Promise<number>}
+ */
+export async function obterPosicaoGlobal(pontuacao) {
+    const consulta = query(collection(db, COLECAO_PLACAR), where("pontuacao", ">", pontuacao));
+    const resultado = await getCountFromServer(consulta);
+    return resultado.data().count + 1;
+}
+
+/**
+ * Busca uma página do placar global, da maior pontuação para a menor.
+ * Para pedir a página seguinte, passe o "cursor" devolvido pela chamada anterior.
+ *
+ * @param {number} [tamanho=10] - Quantas linhas por página.
+ * @param {object|null} [aposDocumento=null] - Cursor da página anterior (null = primeira página).
+ * @returns {Promise<{entradas: Array<{id: string, nome: string, pontuacao: number}>, cursor: object|null, temMais: boolean}>}
+ */
+export async function carregarPaginaPlacar(tamanho = 10, aposDocumento = null) {
+    const restricoes = [orderBy("pontuacao", "desc")];
+    if (aposDocumento) restricoes.push(startAfter(aposDocumento));
+
+    // Pede um documento a mais só para descobrir se existe próxima página
+    restricoes.push(limit(tamanho + 1));
+
+    const snapshot = await getDocs(query(collection(db, COLECAO_PLACAR), ...restricoes));
+
+    const temMais = snapshot.docs.length > tamanho;
+    const documentos = snapshot.docs.slice(0, tamanho);
+
+    return {
+        entradas: documentos.map((documento) => ({
+            id: documento.id,
+            nome: documento.data().nome ?? "Aventureiro",
+            pontuacao: documento.data().pontuacao ?? 0
+        })),
+        cursor: documentos[documentos.length - 1] ?? null,
+        temMais
+    };
 }

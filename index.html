@@ -36,6 +36,7 @@
                 <h1>WEBKNIGHT</h1>
                 <p>Uma aventura está prestes a começar...</p>
                 <button id="btn-iniciar" class="btn-menu-principal">JOGAR!</button>
+                <button id="btn-placar" class="btn-menu-principal">PLACAR</button>
                 <button id="btn-configuracoes" class="btn-menu-principal">CONFIGURAÇÕES</button>
                 <button id="btn-guia" class="btn-menu-principal">INTRODUÇÃO</button>
             </div>
@@ -144,6 +145,17 @@
                     <img class="logo-gemini-girando" src="assets/img/logotypes/Google_Gemini_icon.svg" alt="Logo do Gemini girando">
                     <span id="texto-animacao-gemini">Gerando...</span>
                 </div>
+            </div>
+        </div>
+
+        <!-- Modal com o placar global, aberto pelo botão PLACAR do menu -->
+        <div id="modal-placar" class="modal-overlay" hidden>
+            <div class="modal-conteudo">
+                <button class="btn-fechar" data-fechar="modal-placar">X</button>
+                <h2>PLACAR GLOBAL</h2>
+                <ol class="fim-placar" id="placar-menu-lista"></ol>
+                <p class="fim-posicao" id="placar-menu-status"></p>
+                <button type="button" id="placar-menu-mais" class="btn-modal" hidden>CARREGAR MAIS</button>
             </div>
         </div>
     </section>
@@ -357,5 +369,6 @@
     <script type="module" src="src/evolucao.js"></script>
     <script type="module" src="src/batalha-ui.js"></script>
     <script type="module" src="src/firebase.js"></script>
+    <script type="module" src="src/placar-menu.js"></script>
 </body>
 </html>
