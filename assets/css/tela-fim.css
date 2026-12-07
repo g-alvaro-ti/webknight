@@ -42,6 +42,19 @@
     color: #d9c65b;
 }
 
+/* Título de perfil (calculado pelos contadores da Narrativa) */
+.fim-perfil {
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #ffe066;
+    background: rgba(0, 0, 0, 0.35);
+    border: 2px dashed #d9c65b;
+}
+
+.fim-perfil:empty {
+    display: none;
+}
+
 /* ---- Pontuação ---- */
 .fim-pontuacao {
     display: flex;
@@ -237,12 +250,4 @@
     padding: 8px;
     background: rgba(0, 0, 0, 0.55);
     color: #f2e9d8;
-}
-
-#placar-menu-mais[hidden] {
-    display: none !important;
-}
-
-#placar-menu-mais {
-    margin-top: 12px;
 }

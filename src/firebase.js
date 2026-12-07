@@ -19,8 +19,7 @@ import {
     orderBy,
     limit,
     where,
-    getCountFromServer,
-    startAfter
+    getCountFromServer
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {

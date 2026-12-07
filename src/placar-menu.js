@@ -1,27 +1,18 @@
 // ============================================================
 // placar-menu.js — Botão PLACAR da tela inicial
 //
-// Abre um modal com o placar global (coleção "placar" do Firestore), paginado:
-// carrega 10 jogadores por vez e o botão "CARREGAR MAIS" busca os próximos.
-// Assim todos os jogadores podem ser vistos sem ler a coleção inteira de uma vez.
+// Abre um modal com o top 10 do placar global (coleção "placar" do Firestore).
 // As funções de rede ficam em firebase.js; aqui só existe a parte da tela.
 // O visual das linhas reaproveita as classes de assets/css/tela-fim.css.
 // ============================================================
 
-import { carregarPaginaPlacar, obterUsuarioAtual } from "./firebase.js";
+import { carregarPlacarGlobal, obterUsuarioAtual } from "./firebase.js";
 
-const TAMANHO_PAGINA = 10;
+const TAMANHO_PLACAR = 10;
 
 const botaoPlacar = document.querySelector("#btn-placar");
 const modalPlacar = document.querySelector("#modal-placar");
 const listaPlacar = document.querySelector("#placar-menu-lista");
-const statusPlacar = document.querySelector("#placar-menu-status");
-const botaoMais = document.querySelector("#placar-menu-mais");
-
-// Estado da paginação (reiniciado toda vez que o modal é aberto)
-let cursor = null;          // último documento da página já exibida
-let proximaPosicao = 1;     // posição que a próxima linha vai receber (continua entre páginas)
-let carregando = false;     // evita pedidos repetidos se o usuário clicar várias vezes
 
 // Linha do placar: "#posição | nome | pontuação"
 function criarLinhaPlacar(posicao, entrada, ehDoJogador) {
@@ -46,62 +37,31 @@ function criarLinhaAviso(texto) {
     return linha;
 }
 
-// Busca uma página e a coloca no fim da lista. Serve para a primeira página e para as seguintes.
-async function carregarProximaPagina() {
-    if (carregando) return;
-    carregando = true;
-    botaoMais.disabled = true;
-    statusPlacar.textContent = "";
+// Abre o modal e busca o placar no Firebase a cada abertura (assim ele nunca fica desatualizado)
+async function abrirPlacar() {
+    modalPlacar.hidden = false;
+    listaPlacar.replaceChildren(criarLinhaAviso("Carregando placar global..."));
 
     try {
-        const pagina = await carregarPaginaPlacar(TAMANHO_PAGINA, cursor);
+        const placar = await carregarPlacarGlobal(TAMANHO_PLACAR);
 
-        // Na primeira página, tira o "Carregando..." antes de colocar as linhas
-        if (cursor === null) listaPlacar.replaceChildren();
-
-        if (pagina.entradas.length === 0 && cursor === null) {
-            listaPlacar.appendChild(criarLinhaAviso("Nenhuma pontuação registrada ainda."));
+        if (placar.length === 0) {
+            listaPlacar.replaceChildren(criarLinhaAviso("Nenhuma pontuação registrada ainda."));
+            return;
         }
 
-        // Se o jogador estiver logado e aparecer nesta página, a linha dele fica destacada
+        // Se o jogador estiver logado e no top 10, a linha dele fica destacada
         const idJogador = obterUsuarioAtual()?.uid;
 
-        for (const entrada of pagina.entradas) {
-            listaPlacar.appendChild(criarLinhaPlacar(proximaPosicao++, entrada, entrada.id === idJogador));
-        }
-
-        cursor = pagina.cursor;
-        botaoMais.hidden = !pagina.temMais;
+        listaPlacar.replaceChildren(
+            ...placar.map((entrada, i) => criarLinhaPlacar(i + 1, entrada, entrada.id === idJogador))
+        );
     } catch (erro) {
         console.warn("Não foi possível carregar o placar global:", erro);
-
-        if (cursor === null) {
-            // Falhou já na primeira página: a lista inteira vira a mensagem de erro
-            listaPlacar.replaceChildren(criarLinhaAviso("Não foi possível carregar o placar global."));
-        } else {
-            // Falhou numa página seguinte: mantém o que já foi carregado e deixa tentar de novo
-            statusPlacar.textContent = "Não foi possível carregar mais jogadores. Tente novamente.";
-            botaoMais.hidden = false;
-        }
-    } finally {
-        carregando = false;
-        botaoMais.disabled = false;
+        listaPlacar.replaceChildren(criarLinhaAviso("Não foi possível carregar o placar global."));
     }
 }
 
-// Abre o modal sempre a partir da primeira página, para o placar nunca ficar desatualizado
-function abrirPlacar() {
-    cursor = null;
-    proximaPosicao = 1;
-    botaoMais.hidden = true;
-    statusPlacar.textContent = "";
-    listaPlacar.replaceChildren(criarLinhaAviso("Carregando placar global..."));
-    modalPlacar.hidden = false;
-
-    carregarProximaPagina();
-}
-
-if (botaoPlacar && modalPlacar && listaPlacar && statusPlacar && botaoMais) {
+if (botaoPlacar && modalPlacar && listaPlacar) {
     botaoPlacar.addEventListener("click", abrirPlacar);
-    botaoMais.addEventListener("click", carregarProximaPagina);
 }
