@@ -928,25 +928,67 @@ function sortear_item()
     return item;
 }
 
+
+function celulaLivreParaItem(linha, coluna)
+{
+    if (linha < 0 || linha >= mapa.length) return false;
+    if (coluna < 0 || coluna >= mapa[linha].length) return false;
+    if (mapa[linha][coluna].dataset.tipo !== "piso") return false;
+    if (linha === jogadorPosicao.linha && coluna === jogadorPosicao.coluna) return false;
+    return true;
+}
+
 //Função para gerar item no mapa.
 function gerarItem()
 {
     itemNoMapa = null;
-    const livres = [];
-    //Pega todos os pisos livres.
-    for(let i = 0; i < mapa.length; i++)
+
+    // Ordem anti-horária a partir da direita: direita, cima, esquerda, baixo.
+    const direcoes = [
+        { dLinha: 0, dColuna: 1 },
+        { dLinha: -1, dColuna: 0 },
+        { dLinha: 0, dColuna: -1 },
+        { dLinha: 1, dColuna: 0 }
+    ];
+
+    let posicao = null;
+
+    if (inimigos.length > 0)
     {
-        for(let j = 0; j < mapa[i].length; j++)
+        const inicio = Math.floor(Math.random() * inimigos.length);
+        for (let k = 0; k < inimigos.length && !posicao; k++)
         {
-            if (mapa[i][j].dataset.tipo != "piso") continue;
-            //Exclui a posição inicial do jogador, pois ele também possui o tipo "piso".
-            if (i == jogadorPosicao.linha && j == jogadorPosicao.coluna) continue;
-            livres.push({linha: i, coluna: j});
+            const inimigo = inimigos[(inicio + k) % inimigos.length];
+            for (const { dLinha, dColuna } of direcoes)
+            {
+                const linha = inimigo.linha + dLinha;
+                const coluna = inimigo.coluna + dColuna;
+                if (celulaLivreParaItem(linha, coluna))
+                {
+                    posicao = { linha, coluna };
+                    break;
+                }
+            }
         }
     }
 
-    if (livres.length === 0) return;
-    const posicao = livres[Math.floor(Math.random() * livres.length)];
+    if (!posicao)
+    {
+        const livres = [];
+        //Pega todos os pisos livres.
+        for(let i = 0; i < mapa.length; i++)
+        {
+            for(let j = 0; j < mapa[i].length; j++)
+            {
+                if (!celulaLivreParaItem(i, j)) continue;
+                livres.push({linha: i, coluna: j});
+            }
+        }
+
+        if (livres.length === 0) return;
+        posicao = livres[Math.floor(Math.random() * livres.length)];
+    }
+
     const dadosItem = sortear_item();
 
     const elemento = adicionarCamada(mapa[posicao.linha][posicao.coluna], dadosItem.sprite, 2);
