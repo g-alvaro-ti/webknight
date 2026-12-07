@@ -51,3 +51,29 @@
 #btn-anterior, #btn-proximo {
     width: 120px;
 }
+
+@media (max-width: 520px) {
+    .detalhe-inimigo {
+        flex-direction: column;
+        gap: 14px;
+        text-align: center;
+    }
+
+    .informacoes-inimigo {
+        text-align: center;
+    }
+
+    .estatisticas {
+        font-size: 12px;
+        margin: 8px 0;
+    }
+
+    .navegacao-guia {
+        gap: 8px;
+    }
+
+    #btn-anterior, #btn-proximo {
+        width: auto;
+        min-width: 84px;
+    }
+}

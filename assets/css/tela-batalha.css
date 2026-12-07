@@ -1,12 +1,13 @@
 #tela-batalha {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(16px, 3vh, 32px) clamp(16px, 3vw, 40px);
+    padding: clamp(16px, 3vh, 32px) clamp(12px, 3vw, 40px);
 }
 
 /* Imagem de fundo */
@@ -269,6 +270,34 @@
     }
 
     .batalha-base-sprite {
-        --batalha-base-tamanho: 76px;
+        --batalha-base-tamanho: 72px;
+        margin: 16px 0 10px;
+    }
+
+    .batalha-btn {
+        min-height: 54px;
+        padding: 10px 6px;
+        gap: 6px;
+        font-size: 0.72rem;
+    }
+}
+
+@media (max-height: 560px) {
+    .batalha-container {
+        gap: 14px;
+    }
+
+    .batalha-base-sprite {
+        --batalha-base-tamanho: 72px;
+        margin: 12px 0 8px;
+    }
+
+    .batalha-caixa-texto {
+        min-height: 96px;
+        padding: 12px;
+    }
+
+    .batalha-btn {
+        min-height: 50px;
     }
 }

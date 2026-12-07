@@ -1,19 +1,26 @@
 :root {
-  --cell-size: 48px;
+  /* Adapta automaticamente o tamanho das células (e sprites) à largura e altura da tela, mantendo 48px no desktop */
+  --cell-size: max(18px, min(48px, calc((100vw - 32px) / 15), calc((100vh - 240px) / 10)));
   --cor-escuro1: #0e0004;
   --cor-escuro2: #31081f;
   --cor-vermelho: #6b0f1a;
   --cor-cinza1: #12091e;
   --cor-cinza2: #8499b1;
 
-  /* 15 colunas * 48px (720px) + 6px de padding + 10px de bordas = 736px */
+  /* 15 colunas * cell-size + 6px de padding + 10px de bordas */
   --largura-mapa: calc(15 * var(--cell-size) + 16px);
 }
 
 #tela-jogo {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(46px, 7vh, 60px) 8px clamp(12px, 2vh, 24px);
 }
 
 /* Botão de voltar para o menu, ancorado no canto superior esquerdo */
@@ -73,8 +80,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    height: 100%;
+    gap: clamp(8px, 1.5vh, 12px);
+    width: 100%;
     min-height: 0;
     box-sizing: border-box;
 }
@@ -129,10 +136,12 @@
     align-items: center;
 
     width: fit-content;
+    max-width: 92vw;
     height: fit-content;
 
-    font-size: 1.5rem;
+    font-size: clamp(0.85rem, 2.5vw, 1.5rem);
     font-weight: bold;
+    text-align: center;
 
     color: white;
     text-shadow: 0px 2px rgb(255, 0, 0, 1);
@@ -140,7 +149,7 @@
     border: 3px var(--cor-cinza2) solid;
     outline: 3px solid var(--cor-cinza1);
     border-radius: 5px;
-    padding: 10px;
+    padding: clamp(6px, 1.2vh, 10px) clamp(10px, 2vw, 16px);
 }
 
 .jogo-narrativa{
@@ -150,13 +159,13 @@
     text-align: center;
 
     /* Alinha exatamente com as bordas laterais do mapa */
-    width: var(--largura-mapa);
-    max-width: 90vw;
+    width: min(var(--largura-mapa), 94vw);
     box-sizing: border-box;
-    padding: 12px 18px;
+    padding: clamp(8px, 1.5vh, 12px) clamp(10px, 2vw, 18px);
 
-    font-size: 1.25rem;
+    font-size: clamp(0.75rem, 2vw, 1.25rem);
     font-weight: bold;
+    line-height: 1.45;
 
     color: white;
     text-shadow: 0px 2px rgb(255, 0, 0, 1);
@@ -165,7 +174,7 @@
     outline: 3px solid var(--cor-cinza1);
     border-radius: 5px;
 
-    margin-bottom: 24px;
+    margin-bottom: clamp(6px, 2vh, 24px);
 }
 .item-mapa {
     animation: item-flutuar 1.2s ease-in-out infinite;
@@ -211,6 +220,20 @@
 @media (max-width: 1129px), (hover: none) and (pointer: coarse) {
     .dpad-controles {
         display: grid;
+    }
+}
+
+/* Em telas estreitas (celulares em retrato), posiciona o D-Pad no fluxo abaixo da narrativa para não cobrir o mapa ou texto */
+@media (max-width: 760px) {
+    :root {
+        --cell-size: max(18px, min(48px, calc((100vw - 24px) / 15), calc((100vh - 340px) / 10)));
+    }
+
+    .dpad-controles {
+        position: static;
+        margin: 8px auto 0;
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(3, 46px);
     }
 }
 

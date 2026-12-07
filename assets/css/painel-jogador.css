@@ -9,13 +9,13 @@
     top: 50%;
     left: clamp(8px, 1.5vw, 20px);
     transform: translateY(-50%);
-    z-index: 10;
+    z-index: 30;
 
     display: flex;
     flex-direction: column;
     gap: clamp(6px, 0.8vh, 10px);
 
-    width: clamp(120px, 12vw, 165px);
+    width: clamp(138px, 13vw, 170px);
     max-height: 92vh;
     overflow-y: auto;
     scrollbar-width: none;
@@ -281,4 +281,23 @@
     margin-bottom: 0;
     text-align: center;
     color: var(--cor-cinza2);
+}
+
+@media (max-width: 520px) {
+    .modal-diario-conteudo {
+        max-height: 85vh;
+    }
+
+    .diario-lista {
+        max-height: 58vh;
+    }
+
+    .modal-conteudo .diario-texto {
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .diario-indice {
+        font-size: 9px;
+    }
 }
