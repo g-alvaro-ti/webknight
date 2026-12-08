@@ -147,8 +147,8 @@
 }
 
 .batalha-badge-buff-velocidade {
-    --badge-cor: #26c6da;
-    background-color: rgba(8, 52, 60, 0.9);
+    --badge-cor: #2ecc71;
+    background-color: rgba(11, 61, 32, 0.9);
 }
 
 .batalha-badge-defesa {
@@ -237,15 +237,15 @@
 }
 
 .batalha-efeito-overlay.efeito-buff-velocidade {
-    --efeito-cor: rgba(0, 229, 255, 0.75);
-    --efeito-nucleo: rgba(178, 235, 242, 0.5);
+    --efeito-cor: rgba(46, 204, 113, 0.75);
+    --efeito-nucleo: rgba(169, 245, 200, 0.5);
 }
 
 .batalha-efeito-overlay.efeito-magia {
     background:
-        radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(186, 104, 200, 0.7) 35%, rgba(106, 27, 154, 0.35) 60%, transparent 75%);
-    border: 3px solid rgba(225, 190, 231, 0.85);
-    box-shadow: 0 0 30px rgba(171, 71, 188, 0.9), inset 0 0 20px rgba(255, 255, 255, 0.65);
+        radial-gradient(circle, rgba(255, 220, 220, 0.85) 0%, rgba(136, 8, 8, 0.8) 40%, rgba(136, 8, 8, 0.4) 62%, transparent 75%);
+    border: 3px solid #880808;
+    box-shadow: 0 0 30px #880808, inset 0 0 20px rgba(255, 180, 180, 0.55);
     animation: batalha-impacto-magico 0.75s ease-out forwards;
 }
 

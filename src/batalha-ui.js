@@ -16,9 +16,9 @@ const CURA_VITORIA = 5;
 const ATRASO_TURNO_INIMIGO_MS = 1000;
 
 const ROTULOS_BUFFS = Object.freeze({
-    forca: { nome: "Força", icone: "⚔", classe: "batalha-badge-buff-forca" },
-    defesa: { nome: "Defesa", icone: "🛡", classe: "batalha-badge-buff-defesa" },
-    velocidade: { nome: "Velocidade", icone: "💨", classe: "batalha-badge-buff-velocidade" }
+    forca: { nome: "Força", classe: "batalha-badge-buff-forca" },
+    defesa: { nome: "Defesa", classe: "batalha-badge-buff-defesa" },
+    velocidade: { nome: "Velocidade", classe: "batalha-badge-buff-velocidade" }
 });
 
 let podeFugir = true;
@@ -162,14 +162,14 @@ export function atualizarStatusArena(overrides = {}) {
 
         const jogadorDefendendo = overrides.jogadorDefendendo ?? Boolean(motorAtual?.defendendo);
         if (jogadorDefendendo) {
-            statusJogador.appendChild(criarBadgeStatus("🛡 Defendendo", ["batalha-badge-defesa"]));
+            statusJogador.appendChild(criarBadgeStatus("Defendendo", ["batalha-badge-defesa"]));
         }
 
         const buffsAgrupados = agruparBuffsJogador();
         for (const [atributo, total] of buffsAgrupados.entries()) {
             const info = ROTULOS_BUFFS[atributo];
             if (!info || total <= 0) continue;
-            statusJogador.appendChild(criarBadgeStatus(`${info.icone} +${total} ${info.nome}`, [info.classe]));
+            statusJogador.appendChild(criarBadgeStatus(`+${total} ${info.nome}`, [info.classe]));
         }
     }
 
@@ -180,19 +180,19 @@ export function atualizarStatusArena(overrides = {}) {
             ?? Number(motorAtual?.turnosAtordoadoInimigo ?? motorAtual?.turnosAtordoado ?? 0);
         if (turnosAtordoado > 0) {
             statusInimigo.appendChild(
-                criarBadgeStatus(`⚡ Atordoado (${turnosAtordoado} rod.)`, ["batalha-badge-atordoado"])
+                criarBadgeStatus(`Atordoado (${turnosAtordoado} rod.)`, ["batalha-badge-atordoado"])
             );
         }
 
         const inimigoDefendendo = overrides.inimigoDefendendo
             ?? Boolean(motorAtual?.inimigoDefendendo ?? motorAtual?.inimigo?.defendendo);
         if (inimigoDefendendo) {
-            statusInimigo.appendChild(criarBadgeStatus("🛡 Defendendo", ["batalha-badge-defesa"]));
+            statusInimigo.appendChild(criarBadgeStatus("Defendendo", ["batalha-badge-defesa"]));
         }
 
         const chefeCarregando = overrides.chefeCarregando ?? Boolean(motorAtual?.chefeCarregando);
         if (chefeCarregando) {
-            statusInimigo.appendChild(criarBadgeStatus("🔥 Carregando", ["batalha-badge-especial"]));
+            statusInimigo.appendChild(criarBadgeStatus("Carregando", ["batalha-badge-especial"]));
         }
     }
 }
