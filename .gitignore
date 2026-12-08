@@ -8,6 +8,9 @@ Desktop.ini
 .idea/
 .freebuff/
 
+# Ferramentas locais
+.workbuddy-ai/
+
 # Segredos (chave API e credenciais)
 .env
 *.env

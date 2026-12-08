@@ -26,6 +26,13 @@ let timerAndar   = null;
 // Posição inicial do jogador no mapa atual.
 let posicaoInicialMapa = { linha: 0, coluna: 0 };
 
+// Última posição segura do jogador, pra onde ele recua depois de uma fuga.
+let posicaoAnteriorJogador = { linha: 0, coluna: 0 };
+
+// Passos em que o jogador atravessa inimigos sem começar batalha após fugir.
+const PASSOS_FURTIVO = 3;
+let passosSemBatalha = 0;
+
 // Dados do primeiro mapa, utilizados quando a jornada é reiniciada.
 let matrizPrimeiroMapa = null;
 let regiaoPrimeiroMapa = null;
@@ -244,6 +251,10 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
 
     // Guarda o ponto inicial do jogador neste mapa.
     posicaoInicialMapa = { ...jogadorPosicao };
+
+    // Mapa novo começa sem recuo pendente e sem furtividade.
+    posicaoAnteriorJogador = { ...jogadorPosicao };
+    encerrarFurtividade();
     
     //Gera o item no mapa.
     gerarItem();
@@ -311,15 +322,23 @@ export function moverJogador(dx, dy) {
     const eraInimigo = celulaDestino.dataset.tipo === "inimigo";
     const eraSaida   = celulaDestino.dataset.tipo === "saida";
 
+    // O passo em curso ainda é protegido; o contador só cai depois dele.
+    const furtivo = passosSemBatalha > 0;
+
     if (dy < 0) direcaoAtual = "cima";
     if (dy > 0) direcaoAtual = "baixo";
     if (dx < 0) direcaoAtual = "esquerda";
     if (dx > 0) direcaoAtual = "direita";
 
+    // Guarda de onde o jogador saiu, pra ele poder voltar caso precise fugir.
+    registrarPosicaoSegura();
+
     const celulaAtual = mapa[jogadorPosicao.linha][jogadorPosicao.coluna];
     moverSpriteComRastro(jogadorElemento, celulaAtual, celulaDestino, dx, dy);
 
     jogadorPosicao = { linha: novaLinha, coluna: novaColuna };
+
+    if (furtivo) gastarPassoFurtivo();
 
     // Se o jogador pisou no item do mapa, ele é coletado
     verificarColetaItem();
@@ -352,7 +371,7 @@ export function moverJogador(dx, dy) {
     }, 200);
 
     // Verifica encontros antes de mover os inimigos para não deslocar o inimigo já pisado
-    if (eraInimigo) {
+    if (eraInimigo && !furtivo) {
         detectarEncontroInimigo(novaLinha, novaColuna, celulaDestino);
         return true;
     }
@@ -434,6 +453,12 @@ export function moverInimigos() {
         const celulaAtual   = mapa[inimigo.linha][inimigo.coluna];
         const celulaDestino = mapa[novaLinha][novaColuna];
 
+        const alcancaJogador =
+            novaLinha === jogadorPosicao.linha && novaColuna === jogadorPosicao.coluna;
+
+        // Guarda onde o jogador está antes de o inimigo encostar nele.
+        if (alcancaJogador) registrarPosicaoSegura();
+
         moverSpriteComRastro(inimigo.elemento, celulaAtual, celulaDestino, dx, dy);
 
         // A célula que o inimigo saiu volta a ser piso e o destino passa a ser inimigo
@@ -444,11 +469,11 @@ export function moverInimigos() {
         inimigo.linha  = novaLinha;
         inimigo.coluna = novaColuna;
 
-        // Verifica se o inimigo encontrou o jogador, e inicia uma batalha
-        if (novaLinha === jogadorPosicao.linha && novaColuna === jogadorPosicao.coluna) {
-            detectarEncontroInimigo(novaLinha, novaColuna, mapa[novaLinha][novaColuna]);
-            return;
-        }
+        // Enquanto o jogador está furtivo, o inimigo pode encostar sem começar batalha
+        if (!alcancaJogador || passosSemBatalha > 0) continue;
+
+        detectarEncontroInimigo(novaLinha, novaColuna, mapa[novaLinha][novaColuna]);
+        return;
     }
 }
 
@@ -638,6 +663,96 @@ export function removerInimigoNoLocalDoJogador() {
     }
 }
 
+// Verifica se a célula tem um inimigo em cima.
+function celulaOcupadaPorInimigo(linha, coluna) {
+    return inimigos.some(inimigo => inimigo.linha === linha && inimigo.coluna === coluna);
+}
+
+// Piso livre: onde o jogador consegue ficar sem esbarrar em ninguém.
+function celulaLivre(linha, coluna) {
+    const celula = mapa[linha]?.[coluna];
+    if (!celula || celula.dataset.tipo !== "piso") return false;
+
+    return !celulaOcupadaPorInimigo(linha, coluna);
+}
+
+function vizinhosLivres({ linha, coluna }) {
+    return DIRECOES_INIMIGO
+        .map(({ dx, dy }) => ({ linha: linha + dy, coluna: coluna + dx }))
+        .filter(({ linha, coluna }) => celulaLivre(linha, coluna));
+}
+
+// Guarda a última célula segura do jogador, usada como ponto de recuo.
+function registrarPosicaoSegura() {
+    const { linha, coluna } = jogadorPosicao;
+    if (!celulaLivre(linha, coluna)) return;
+
+    posicaoAnteriorJogador = { linha, coluna };
+}
+
+// Ponto de recuo: a posição anterior ou, se o inimigo tomou a célula,
+// um piso livre logo ao redor dela.
+function posicaoDeRecuo() {
+    const candidatas = [
+        posicaoAnteriorJogador,
+        ...vizinhosLivres(posicaoAnteriorJogador),
+        ...vizinhosLivres(jogadorPosicao)
+    ];
+
+    return candidatas.find(({ linha, coluna }) => celulaLivre(linha, coluna)) ?? null;
+}
+
+// Devolve o jogador pra posição segura anterior, deixando o inimigo pra trás.
+function recuarAposFuga() {
+    if (!jogadorElemento) return;
+
+    const destino = posicaoDeRecuo();
+    if (!destino) return;
+
+    const celulaAtual   = mapa[jogadorPosicao.linha]?.[jogadorPosicao.coluna];
+    const celulaDestino = mapa[destino.linha][destino.coluna];
+
+    // A célula abandonada continua sendo do inimigo que ficou nela.
+    if (celulaAtual && celulaAtual !== celulaDestino) {
+        celulaAtual.dataset.tipo = celulaOcupadaPorInimigo(
+            jogadorPosicao.linha,
+            jogadorPosicao.coluna
+        ) ? "inimigo" : "piso";
+    }
+
+    jogadorElemento.remove();
+    celulaDestino.appendChild(jogadorElemento);
+
+    jogadorPosicao = { ...destino };
+
+    // Se o recuo parou em cima de um item, ele é coletado.
+    verificarColetaItem();
+
+    // Limpa movimentos que poderiam ter ficado na fila.
+    filaInputs.length = 0;
+
+    Object.keys(teclasPressionadas).forEach(tecla => {
+        teclasPressionadas[tecla] = 0;
+    });
+}
+
+// Liga o efeito de furtividade e libera os próximos passos sem batalha.
+function ativarFurtividade() {
+    passosSemBatalha = PASSOS_FURTIVO;
+    jogadorElemento?.classList.add("jogador-furtivo");
+}
+
+function encerrarFurtividade() {
+    passosSemBatalha = 0;
+    jogadorElemento?.classList.remove("jogador-furtivo");
+}
+
+// Cada passo dado gasta um passo de furtividade.
+function gastarPassoFurtivo() {
+    passosSemBatalha -= 1;
+    if (passosSemBatalha <= 0) encerrarFurtividade();
+}
+
 // Devolve o jogador ao ponto inicial sem mover ou remover os inimigos.
 function retornarAoPontoInicial() {
     if (!jogadorElemento) return;
@@ -650,13 +765,10 @@ function retornarAoPontoInicial() {
 
     // Restaura a célula ocupada pelo jogador.
     if (celulaAtual && celulaAtual !== celulaInicial) {
-        const existeInimigo = inimigos.some(
-            inimigo =>
-                inimigo.linha === jogadorPosicao.linha &&
-                inimigo.coluna === jogadorPosicao.coluna
-        );
-
-        celulaAtual.dataset.tipo = existeInimigo ? "inimigo" : "piso";
+        celulaAtual.dataset.tipo = celulaOcupadaPorInimigo(
+            jogadorPosicao.linha,
+            jogadorPosicao.coluna
+        ) ? "inimigo" : "piso";
     }
 
     // Move o sprite do jogador para a posição inicial.
@@ -734,8 +846,9 @@ document.addEventListener(EVENTO_BATALHA_ENCERRADA, (evento) => {
         // Registra a fuga.
         aoFugirDaBatalha();
 
-        // Retorna ao ponto inicial do mapa.
-        retornarAoPontoInicial();
+        // Recua pra onde estava e some por alguns passos.
+        recuarAposFuga();
+        ativarFurtividade();
 
     } else if (resultado === BATALHA_DERROTA) {
 

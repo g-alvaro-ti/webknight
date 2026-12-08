@@ -307,6 +307,12 @@
 .cavaleiro-walk-esquerda  { --sprite-linha: 2; } /* Linha 3 */
 .cavaleiro-walk-direita     { --sprite-linha: 3; } /* Linha 4 */
 
+/* Fuga tática: o jogador fica translúcido enquanto atravessa os inimigos */
+.sprite-animado.jogador-furtivo {
+    opacity: 0.45;
+    filter: saturate(0.6) brightness(1.2);
+}
+
 /* Deslize suave do sprite ao entrar na nova célula sem interromper animar-sprite */
 .sprite-animado.sprite-passo-transicao {
     transition: transform 0.13s ease-out;
