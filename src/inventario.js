@@ -188,7 +188,7 @@ function ajustarQuantidadeSlots(grid, total) {
 function desenharSlot(slot, item, indice) {
     slot.replaceChildren();
     slot.classList.toggle("tem-item", Boolean(item));
-    slot.title = item ? `${item.nome} — ${item.descricao}` : `Slot ${indice + 1} — vazio`;
+    slot.title = item ? `${item.nome} — ${item.descricaoPara?.(jogador) ?? item.descricao}` : `Slot ${indice + 1} — vazio`;
 
     if (!item) {
         const ico = document.createElement("span");

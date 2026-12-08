@@ -16,7 +16,11 @@ const BUFFS = Object.freeze({
 
 const CURA_PADRAO = 45;
 const CURA_MAIOR = 90;
-const DANO_MAGIA = 35;
+
+// Dano da magia de ataque: cresce com o nível do jogador (e ignora a defesa do inimigo).
+// Fórmula: BASE + POR_NIVEL * nível. No nível 1 dá 35, igual ao valor antigo.
+export const DANO_MAGIA_BASE = 27;
+export const DANO_MAGIA_POR_NIVEL = 8;
 
 // Nome e sprite de cada item vêm do catálogo de constantes, indexado pelo id.
 const CATALOGO = Object.freeze(
@@ -113,27 +117,40 @@ export class PocaoDeCura extends Item {
     }
 }
 
-/** Magia de ataque: causa dano direto no inimigo, ignorando a defesa dele. */
+/** Magia de ataque: causa dano direto no inimigo, ignorando a defesa dele. O dano cresce com o nível do jogador. */
 export class MagiaDeAtaque extends Item {
-    #dano;
 
-    /**
-     * @param {number} [dano=DANO_MAGIA] - Dano causado ao inimigo.
-     */
-    constructor(dano = DANO_MAGIA) {
-        super("magia-ataque", TIPOS_ITEM.ATAQUE, `Causa ${dano} de dano mágico.`);
-        this.#dano = dano;
+    constructor() {
+        super("magia-ataque", TIPOS_ITEM.ATAQUE, "Causa dano mágico que cresce com o seu nível.");
     }
 
-    get dano() {
-        return this.#dano;
+    /**
+     * Calcula o dano da magia para o nível atual do jogador.
+     *
+     * @param {Jogador} jogador - Personagem que está usando a magia.
+     * @returns {number} Dano que a magia causaria agora.
+    */
+    calcularDano(jogador) {
+        const nivel = Math.max(1, jogador?.nivel ?? 1);
+        return DANO_MAGIA_BASE + DANO_MAGIA_POR_NIVEL * nivel;
+    }
+
+    /**
+     * Descrição com o dano real para o nível atual (usada no tooltip do inventário).
+     *
+     * @param {Jogador} jogador - Jogador dono do item.
+     * @returns {string}
+    */
+    descricaoPara(jogador) {
+        return `Causa ${this.calcularDano(jogador)} de dano mágico.`;
     }
 
     usar(jogador, inimigo) {
         if (!inimigo || inimigo.vida <= 0) return "";
 
+        const dano = this.calcularDano(jogador);
         const vidaAntes = inimigo.vida;
-        inimigo.vida = vidaAntes - this.#dano;
+        inimigo.vida = vidaAntes - dano;
 
         return `${this.nome} atinge ${inimigo.nome} e causa ${vidaAntes - inimigo.vida} de dano.`;
     }
