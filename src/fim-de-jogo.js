@@ -152,6 +152,7 @@ function criarTelaFim() {
             <p class="fim-posicao" id="fim-status"></p>
 
             <button type="button" class="fim-botao" id="btn-fim-menu">VOLTAR AO MENU</button>
+            <a class="fim-botao fim-botao-avaliar" id="btn-fim-avaliar" href="https://forms.gle/VDCMqVyBEQLvZrxx5" target="_blank" rel="noopener noreferrer">AVALIE O JOGO!</a>
         </div>
     `;
 

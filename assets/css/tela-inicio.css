@@ -337,6 +337,11 @@
     width: 100%;
     max-width: 360px;
 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
     padding: clamp(16px, 1.6vw, 22px) 28px;
 
     font-family: 'Silkscreen', monospace;
@@ -350,6 +355,13 @@
 
     cursor: pointer;
     transition: 0.2s;
+}
+
+.menu-btn-icone {
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+    filter: drop-shadow(2px 2px 0 #000);
 }
 
 .btn-menu-principal:hover {

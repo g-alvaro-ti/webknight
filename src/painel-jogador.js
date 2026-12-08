@@ -255,7 +255,7 @@ function atualizarAtributosJogador(dados) {
 }
 
 // ---- Atualiza o contador regressivo até o próximo Chefe ----
-function atualizarContadorChefe() {
+export function atualizarContadorChefe() {
     const chefe_html = document.getElementById("painel-chefe-contador");
     if (!chefe_html) return;
 
@@ -388,6 +388,11 @@ export function sincronizarPainelJogador() {
         nivel: jogador.nivel,
         experiencia: { atual: jogador.experiencia_atual, max: jogador.max_experiencia }
     });
+}
+
+// ---- Retorna uma cópia da localização atual ----
+export function obterLocalizacaoAtual() {
+    return { ...dadosLocalizacao };
 }
 
 // ---- Notifica o painel quando um novo mapa é gerado ----

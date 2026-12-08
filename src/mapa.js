@@ -1,4 +1,4 @@
-import { notificarMudancaMapa, sincronizarPainelJogador, jogador } from "./painel-jogador.js";
+import { notificarMudancaMapa, sincronizarPainelJogador, atualizarPainelJogador, atualizarContadorChefe, obterLocalizacaoAtual, jogador } from "./painel-jogador.js";
 import { ITENS } from "./constants/itens.js"; 
 import { criarItem } from "./classes/Item.js";
 import { iniciarBatalha, EVENTO_BATALHA_ENCERRADA } from "./batalha-ui.js";
@@ -698,6 +698,7 @@ function reiniciarJornada() {
             matrizPrimeiroMapa.map(linha => [...linha]),
             regiaoPrimeiroMapa
         );
+        atualizarPainelJogador(null, { regiao: regiaoPrimeiroMapa, mapasVisitados: 1 });
     }
 
     // Atualiza os atributos apresentados no painel.
@@ -842,9 +843,8 @@ export async function trocarDeMapa() {
     // Esvazia fila de movimentos para evitar passos residuais durante o carregamento
     filaInputs.length = 0;
 
-    const cenarioAtual = (typeof dadosLocalizacao !== "undefined" && dadosLocalizacao.regiao)
-        ? dadosLocalizacao.regiao
-        : "Floresta";
+    const localizacaoAtual = obterLocalizacaoAtual();
+    const cenarioAtual = localizacaoAtual.regiao || "Floresta";
 
     const proximoCenario = (typeof obterProximoCenario === "function")
         ? obterProximoCenario(cenarioAtual)
@@ -853,9 +853,7 @@ export async function trocarDeMapa() {
     // NOVO: decide se o próximo cenário é de chefe (ANTES de pedir mapa e narrativa)
     const fase = definirProximaFase(proximoCenario);
 
-    const numeroProximoMapa = (typeof dadosLocalizacao !== "undefined" && dadosLocalizacao.mapasVisitados)
-        ? dadosLocalizacao.mapasVisitados + 1
-        : 2;
+    const numeroProximoMapa = (localizacaoAtual.mapasVisitados || 1) + 1;
 
     let mapaAtualizado = false;
     let regiaoSalva = proximoCenario;
@@ -884,6 +882,7 @@ export async function trocarDeMapa() {
         if (elNarrativa && novaNarrativa) {
             elNarrativa.textContent = novaNarrativa;
         }
+        atualizarContadorChefe();
 
         await salvarProgressoAtual(regiaoSalva);
 

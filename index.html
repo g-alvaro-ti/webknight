@@ -35,10 +35,34 @@
             <div class="inicio-menu">
                 <h1>WEBKNIGHT</h1>
                 <p>Uma aventura está prestes a começar...</p>
-                <button id="btn-iniciar" class="btn-menu-principal">JOGAR!</button>
-                <button id="btn-placar" class="btn-menu-principal">PLACAR</button>
-                <button id="btn-configuracoes" class="btn-menu-principal">CONFIGURAÇÕES</button>
-                <button id="btn-guia" class="btn-menu-principal">INTRODUÇÃO</button>
+                <button id="btn-iniciar" class="btn-menu-principal">
+                    <!-- Icone de Espada -->
+                    <svg class="menu-btn-icone" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M12 1h3v3l-7 7-3-3 7-7ZM2 8l6 6-1 1-6-6 1-1Zm2 3 1 1-2 2-1-1 2-2ZM1 13h2v2H1v-2Z"/>
+                    </svg>
+                    <span>JOGAR!</span>
+                </button>
+                <button id="btn-guia" class="btn-menu-principal">
+                    <!-- Icone de Livro -->
+                    <svg class="menu-btn-icone" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+                        <path d="M1 2h6v1h2V2h6v11H9v1H7v-1H1V2Zm2 2v7h4V4H3Zm6 0v7h4V4H9ZM4 5.5h2v1H4v-1ZM4 8h2v1H4V8Zm6-2.5h2v1h-2v-1Zm0 2.5h2v1h-2V8Z"/>
+                    </svg>
+                    <span>INTRODUÇÃO</span>
+                </button>
+                <button id="btn-placar" class="btn-menu-principal">
+                    <!-- Icone de Troféu -->
+                    <svg class="menu-btn-icone" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+                        <path d="M4 2h8v5h-1v2h-1v1H6V9H5V7H4V2ZM1 3h3v1H2v2h2v1H1V3Zm11 0h3v4h-3V6h2V4h-2V3ZM7 10h2v2H7v-2Zm-2 2h6v1h1v2H4v-2h1v-1Z"/>
+                    </svg>
+                    <span>PLACAR</span>
+                </button>
+                <button id="btn-configuracoes" class="btn-menu-principal">
+                    <!-- Icone de Engrenagem -->
+                    <svg class="menu-btn-icone" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+                        <path d="M7 1h2v2.2l1.6.6 1.5-1.5 1.6 1.6-1.5 1.5.6 1.6H15v2h-2.2l-.6 1.6 1.5 1.5-1.6 1.6-1.5-1.5-1.6.6V15H7v-2.2l-1.6-.6-1.5 1.5-1.6-1.6 1.5-1.5-.6-1.6H1V7h2.2l.6-1.6-1.5-1.5 1.6-1.6 1.5 1.5 1.6-.6V1Zm1 4.5A2.5 2.5 0 1 0 8 10.5 2.5 2.5 0 0 0 8 5.5Z"/>
+                    </svg>
+                    <span>CONFIGURAÇÕES</span>
+                </button>
             </div>
         </div>
 
@@ -211,7 +235,7 @@
 
     <!-- Tela com o mapa do jogo, jogador e inimigos -->
     <section id="tela-jogo" hidden>
-        <a class="jogo-btn-voltar" href="/index.html">Voltar</a>
+        <a class="jogo-btn-voltar" href="index.html">Voltar</a>
         <div class="jogo-container">
             <div class="jogo-localizacao">
                 Floresta
