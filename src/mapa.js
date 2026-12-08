@@ -35,7 +35,15 @@ let jogadorJaFoiDerrotado = false;
 
 //Constantes para o funcionamento do geramento de itens.
 let itemNoMapa = null;
+let coracaoNoMapa = null;
 let ultimoItemId = null;
+
+const CORACAO_MAPA = Object.freeze({
+    id: "coracao-vida",
+    nome: "Coração",
+    sprite: "assets/sprites/heart-icon-16px.png",
+    cura: 25
+});
 
 // Estado dos inimigos presentes no mapa (posição + elemento do sprite),
 // mantido aqui pra não perder eles a cada tela gerada
@@ -239,6 +247,7 @@ export function gerarMapa(matriz_mapa, tipo_cenario) {
     
     //Gera o item no mapa.
     gerarItem();
+    gerarItem(true);
 
     // Notifica o painel que o mapa foi totalmente gerado,
     // atualizando a região exibida e incrementando o contador de mapas visitados.
@@ -935,96 +944,188 @@ function celulaLivreParaItem(linha, coluna)
     if (coluna < 0 || coluna >= mapa[linha].length) return false;
     if (mapa[linha][coluna].dataset.tipo !== "piso") return false;
     if (linha === jogadorPosicao.linha && coluna === jogadorPosicao.coluna) return false;
+    if (itemNoMapa && itemNoMapa.linha === linha && itemNoMapa.coluna === coluna) return false;
+    if (coracaoNoMapa && coracaoNoMapa.linha === linha && coracaoNoMapa.coluna === coluna) return false;
     return true;
 }
 
-//Função para gerar item no mapa.
-function gerarItem()
+function obterQuadrante(linha, coluna)
 {
-    itemNoMapa = null;
+    const meioLinha = Math.floor(mapa.length / 2);
+    const meioColuna = Math.floor((mapa[0]?.length ?? 0) / 2);
+    return {
+        v: linha < meioLinha ? 0 : 1,
+        h: coluna < meioColuna ? 0 : 1
+    };
+}
 
-    // Ordem anti-horária a partir da direita: direita, cima, esquerda, baixo.
-    const direcoes = [
-        { dLinha: 0, dColuna: 1 },
-        { dLinha: -1, dColuna: 0 },
-        { dLinha: 0, dColuna: -1 },
-        { dLinha: 1, dColuna: 0 }
-    ];
-
-    let posicao = null;
-
-    if (inimigos.length > 0)
+function encontrarPosicaoSaida()
+{
+    for (let i = 0; i < mapa.length; i++)
     {
-        const inicio = Math.floor(Math.random() * inimigos.length);
-        for (let k = 0; k < inimigos.length && !posicao; k++)
+        for (let j = 0; j < mapa[i].length; j++)
         {
-            const inimigo = inimigos[(inicio + k) % inimigos.length];
-            for (const { dLinha, dColuna } of direcoes)
+            if (mapa[i][j].dataset.tipo === "saida")
             {
-                const linha = inimigo.linha + dLinha;
-                const coluna = inimigo.coluna + dColuna;
-                if (celulaLivreParaItem(linha, coluna))
+                return { linha: i, coluna: j };
+            }
+        }
+    }
+    return null;
+}
+
+function escolherPosicaoCoracao()
+{
+    const saida = encontrarPosicaoSaida();
+    const livres = [];
+    const livresOposto = [];
+
+    let quadOposto = null;
+    let opostoIgualJogador = true;
+
+    if (saida)
+    {
+        const quadSaida = obterQuadrante(saida.linha, saida.coluna);
+        quadOposto = { v: 1 - quadSaida.v, h: 1 - quadSaida.h };
+        const quadJogador = obterQuadrante(jogadorPosicao.linha, jogadorPosicao.coluna);
+        opostoIgualJogador = quadOposto.v === quadJogador.v && quadOposto.h === quadJogador.h;
+    }
+
+    for (let i = 0; i < mapa.length; i++)
+    {
+        for (let j = 0; j < mapa[i].length; j++)
+        {
+            if (!celulaLivreParaItem(i, j)) continue;
+            const pos = { linha: i, coluna: j };
+            livres.push(pos);
+
+            if (quadOposto && !opostoIgualJogador)
+            {
+                const quad = obterQuadrante(i, j);
+                if (quad.v === quadOposto.v && quad.h === quadOposto.h)
                 {
-                    posicao = { linha, coluna };
-                    break;
+                    livresOposto.push(pos);
                 }
             }
         }
     }
 
-    if (!posicao)
+    const candidatos = livresOposto.length > 0 ? livresOposto : livres;
+    if (candidatos.length === 0) return null;
+
+    return candidatos[Math.floor(Math.random() * candidatos.length)];
+}
+
+//Função para gerar item no mapa (ou coração, quando ehCoracao = true).
+function gerarItem(ehCoracao = false)
+{
+    if (ehCoracao) coracaoNoMapa = null;
+    else itemNoMapa = null;
+
+    let posicao = null;
+
+    if (ehCoracao)
     {
-        const livres = [];
-        //Pega todos os pisos livres.
-        for(let i = 0; i < mapa.length; i++)
+        posicao = escolherPosicaoCoracao();
+        if (!posicao) return;
+    }
+    else
+    {
+        // Ordem anti-horária a partir da direita: direita, cima, esquerda, baixo.
+        const direcoes = [
+            { dLinha: 0, dColuna: 1 },
+            { dLinha: -1, dColuna: 0 },
+            { dLinha: 0, dColuna: -1 },
+            { dLinha: 1, dColuna: 0 }
+        ];
+
+        if (inimigos.length > 0)
         {
-            for(let j = 0; j < mapa[i].length; j++)
+            const inicio = Math.floor(Math.random() * inimigos.length);
+            for (let k = 0; k < inimigos.length && !posicao; k++)
             {
-                if (!celulaLivreParaItem(i, j)) continue;
-                livres.push({linha: i, coluna: j});
+                const inimigo = inimigos[(inicio + k) % inimigos.length];
+                for (const { dLinha, dColuna } of direcoes)
+                {
+                    const linha = inimigo.linha + dLinha;
+                    const coluna = inimigo.coluna + dColuna;
+                    if (celulaLivreParaItem(linha, coluna))
+                    {
+                        posicao = { linha, coluna };
+                        break;
+                    }
+                }
             }
         }
 
-        if (livres.length === 0) return;
-        posicao = livres[Math.floor(Math.random() * livres.length)];
+        if (!posicao)
+        {
+            const livres = [];
+            //Pega todos os pisos livres.
+            for(let i = 0; i < mapa.length; i++)
+            {
+                for(let j = 0; j < mapa[i].length; j++)
+                {
+                    if (!celulaLivreParaItem(i, j)) continue;
+                    livres.push({linha: i, coluna: j});
+                }
+            }
+
+            if (livres.length === 0) return;
+            posicao = livres[Math.floor(Math.random() * livres.length)];
+        }
     }
 
-    const dadosItem = sortear_item();
+    const dadosItem = ehCoracao ? CORACAO_MAPA : sortear_item();
 
     const elemento = adicionarCamada(mapa[posicao.linha][posicao.coluna], dadosItem.sprite, 2);
 
     elemento.classList.add("item-mapa");
 
-    itemNoMapa = { dadosItem, linha: posicao.linha, coluna: posicao.coluna, elemento };
+    const registro = { dadosItem, linha: posicao.linha, coluna: posicao.coluna, elemento };
+    if (ehCoracao) coracaoNoMapa = registro;
+    else itemNoMapa = registro;
 }
 
-// Chamada a cada passo do jogador: se ele está em cima do item, coleta
+// Chamada a cada passo do jogador: se ele está em cima do item ou do coração, coleta
 function verificarColetaItem()
 {
-    if (itemNoMapa === null) return;
+    if (itemNoMapa !== null && itemNoMapa.linha === jogadorPosicao.linha && itemNoMapa.coluna === jogadorPosicao.coluna)
+    {
+        const item = itemNoMapa;
+        itemNoMapa = null;
+        coletarItem(item);
+    }
 
-    if (itemNoMapa.linha !== jogadorPosicao.linha || itemNoMapa.coluna !== jogadorPosicao.coluna) return;
-
-    coletarItem();
+    if (coracaoNoMapa !== null && coracaoNoMapa.linha === jogadorPosicao.linha && coracaoNoMapa.coluna === jogadorPosicao.coluna)
+    {
+        const coracao = coracaoNoMapa;
+        coracaoNoMapa = null;
+        coletarItem(coracao);
+    }
 }
 // Remove o item do mapa e avisa o gancho do inventário
-function coletarItem()
+function coletarItem(item)
 {
-    const item = itemNoMapa;
-
     //Elimina o item do mapa, evitando que o jogador colete duas vezes.
-   item.elemento.classList.add("item-coletado");
-   setTimeout(() => item.elemento.remove(), 250);
+    item.elemento.classList.add("item-coletado");
+    setTimeout(() => item.elemento.remove(), 250);
 
     tocarSomItem(); //Opção melhor, chamar a função que já existe em audio.js
-    itemNoMapa = null;        // 
 
     aposColetarItem(item.dadosItem);
 }
 
-// Guarda o item coletado no inventário do jogador.
+// Guarda o item coletado no inventário do jogador ou aplica cura do coração.
 function aposColetarItem(dadosItem)
 {
+    if (dadosItem.cura)
+    {
+        jogador.vida += dadosItem.cura;
+        sincronizarPainelJogador();
+        return;
+    }
+
     const item = criarItem(dadosItem.id);
 
     jogador.adicionarItem(item);
