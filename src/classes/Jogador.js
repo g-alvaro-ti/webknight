@@ -167,6 +167,11 @@ export class Jogador extends Personagem {
         return mensagem;
     }
 
+    /** Lista dos buffs ativos aplicados ao jogador na batalha atual. */
+    get buffs() {
+        return this.#buffs.map((buff) => ({ ...buff }));
+    }
+
     /**
      * Aplica um buff, somando o valor ao atributo até o fim da batalha atual.
      *

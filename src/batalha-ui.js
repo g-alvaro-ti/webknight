@@ -1,9 +1,12 @@
 import { abrirInventario, EVENTO_ITEM_SELECIONADO } from "./inventario.js";
 import { jogador } from "./painel-jogador.js";
+import { TIPOS_ITEM } from "./classes/Item.js";
 
 import { MotorBatalha } from "./motor-batalha.js";
-import { ACAO_ATACAR, ACAO_DEFENDER, ACAO_FUGIR, 
-    BATALHA_ATIVA, BATALHA_VITORIA, BATALHA_DERROTA, BATALHA_FUGA } from "./constants/batalha.js";
+import { ACAO_ATACAR, ACAO_DEFENDER, ACAO_FUGIR,
+    BATALHA_ATIVA, BATALHA_VITORIA, BATALHA_DERROTA, BATALHA_FUGA,
+    INIMIGO_ATACOU, INIMIGO_DEFENDEU, INIMIGO_ATORDOADO,
+    CHEFE_CARREGOU, CHEFE_ESPECIAL } from "./constants/batalha.js";
 
 export const EVENTO_BATALHA_ENCERRADA = "webknight:batalha-encerrada";
 
@@ -11,6 +14,12 @@ export const EVENTO_BATALHA_ENCERRADA = "webknight:batalha-encerrada";
 const CURA_VITORIA = 5;
 
 const ATRASO_TURNO_INIMIGO_MS = 1000;
+
+const ROTULOS_BUFFS = Object.freeze({
+    forca: { nome: "Força", icone: "⚔", classe: "batalha-badge-buff-forca" },
+    defesa: { nome: "Defesa", icone: "🛡", classe: "batalha-badge-buff-defesa" },
+    velocidade: { nome: "Velocidade", icone: "💨", classe: "batalha-badge-buff-velocidade" }
+});
 
 let podeFugir = true;
 let podeUsarItem = true;
@@ -125,19 +134,212 @@ export async function animarAtaqueInimigo(inimigo = inimigoAtual, esquivou = fal
     }
 }
 
-async function executarContraAtaqueUI(ataqueInimigo, prefixo) {
-    if (!ataqueInimigo?.executou) return;
+function criarBadgeStatus(texto, classes = []) {
+    const badge = document.createElement("span");
+    badge.classList.add("batalha-status-badge", ...classes);
+    badge.textContent = texto;
+    return badge;
+}
+
+function agruparBuffsJogador() {
+    const listaBuffs = Array.isArray(jogador.buffs) ? jogador.buffs : [];
+    const totais = new Map();
+
+    for (const buff of listaBuffs) {
+        if (!buff?.atributo || !buff.quantidade) continue;
+        totais.set(buff.atributo, (totais.get(buff.atributo) ?? 0) + buff.quantidade);
+    }
+
+    return totais;
+}
+
+export function atualizarStatusArena(overrides = {}) {
+    const statusJogador = document.getElementById("batalha-status-jogador");
+    const statusInimigo = document.getElementById("batalha-status-inimigo");
+
+    if (statusJogador) {
+        statusJogador.replaceChildren();
+
+        const jogadorDefendendo = overrides.jogadorDefendendo ?? Boolean(motorAtual?.defendendo);
+        if (jogadorDefendendo) {
+            statusJogador.appendChild(criarBadgeStatus("🛡 Defendendo", ["batalha-badge-defesa"]));
+        }
+
+        const buffsAgrupados = agruparBuffsJogador();
+        for (const [atributo, total] of buffsAgrupados.entries()) {
+            const info = ROTULOS_BUFFS[atributo];
+            if (!info || total <= 0) continue;
+            statusJogador.appendChild(criarBadgeStatus(`${info.icone} +${total} ${info.nome}`, [info.classe]));
+        }
+    }
+
+    if (statusInimigo) {
+        statusInimigo.replaceChildren();
+
+        const turnosAtordoado = overrides.turnosAtordoadoInimigo
+            ?? Number(motorAtual?.turnosAtordoadoInimigo ?? motorAtual?.turnosAtordoado ?? 0);
+        if (turnosAtordoado > 0) {
+            statusInimigo.appendChild(
+                criarBadgeStatus(`⚡ Atordoado (${turnosAtordoado} rod.)`, ["batalha-badge-atordoado"])
+            );
+        }
+
+        const inimigoDefendendo = overrides.inimigoDefendendo
+            ?? Boolean(motorAtual?.inimigoDefendendo ?? motorAtual?.inimigo?.defendendo);
+        if (inimigoDefendendo) {
+            statusInimigo.appendChild(criarBadgeStatus("🛡 Defendendo", ["batalha-badge-defesa"]));
+        }
+
+        const chefeCarregando = overrides.chefeCarregando ?? Boolean(motorAtual?.chefeCarregando);
+        if (chefeCarregando) {
+            statusInimigo.appendChild(criarBadgeStatus("🔥 Carregando", ["batalha-badge-especial"]));
+        }
+    }
+}
+
+function limparEfeitosVisuaisArena() {
+    document.querySelectorAll("#tela-batalha .batalha-efeito-overlay").forEach((el) => el.remove());
+    document.querySelectorAll("#tela-batalha .batalha-base-sprite.batalha-tremer").forEach((el) => {
+        el.classList.remove("batalha-tremer");
+    });
+}
+
+export function tocarEfeitoVisual(combatente, classesEfeito, duracaoMs = 750, tremer = false) {
+    const base = document.querySelector(`#tela-batalha .batalha-${combatente} .batalha-base-sprite`);
+    if (!base) return Promise.resolve();
+
+    base.querySelectorAll(".batalha-efeito-overlay").forEach((el) => el.remove());
+
+    const listaClasses = Array.isArray(classesEfeito) ? classesEfeito : [classesEfeito];
+    const overlay = document.createElement("div");
+    overlay.classList.add("batalha-efeito-overlay", ...listaClasses.filter(Boolean));
+    overlay.setAttribute("aria-hidden", "true");
+    base.appendChild(overlay);
+
+    if (tremer) {
+        base.classList.remove("batalha-tremer");
+        void base.offsetWidth;
+        base.classList.add("batalha-tremer");
+    }
+
+    return new Promise((resolve) => {
+        let finalizado = false;
+
+        const concluir = () => {
+            if (finalizado) return;
+            finalizado = true;
+            overlay.removeEventListener("animationend", concluir);
+            clearTimeout(timer);
+            overlay.remove();
+            if (tremer) base.classList.remove("batalha-tremer");
+            resolve();
+        };
+
+        overlay.addEventListener("animationend", concluir, { once: true });
+        const timer = setTimeout(concluir, duracaoMs + 80);
+    });
+}
+
+async function tocarEfeitoItem(item) {
+    if (!item) return;
+
+    if (item.tipo === TIPOS_ITEM.CURA) {
+        await tocarEfeitoVisual("jogador", "efeito-cura", 750);
+        return;
+    }
+
+    if (item.tipo === TIPOS_ITEM.BUFF) {
+        const classes = ["efeito-buff"];
+        if (item.atributo) classes.push(`efeito-buff-${item.atributo}`);
+        await tocarEfeitoVisual("jogador", classes, 750);
+        return;
+    }
+
+    if (item.tipo === TIPOS_ITEM.ATAQUE) {
+        const spritesInimigo = obterSpritesInimigo(inimigoAtual);
+        await Promise.all([
+            tocarEfeitoVisual("inimigo", "efeito-magia", 750, true),
+            tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.HURT)
+        ]);
+    }
+}
+
+async function executarContraAtaqueUI(ataqueInimigo, prefixo, { jaAtordoadoNesteTurno = false } = {}) {
+    if (!ataqueInimigo?.executou) {
+        atualizarStatusArena();
+        return;
+    }
 
     // Aguarda entre a ação do jogador e o turno do inimigo.
     await esperar(ATRASO_TURNO_INIMIGO_MS);
 
+    const acao = ataqueInimigo.acao;
+
+    if (acao === INIMIGO_ATORDOADO) {
+        const restantes = ataqueInimigo.turnosAtordoadoRestantes ?? motorAtual?.turnosAtordoadoInimigo ?? 0;
+        const textoRodadas = restantes > 0
+            ? ` (${restantes} rodada${restantes === 1 ? "" : "s"} restante${restantes === 1 ? "" : "s"})`
+            : "";
+
+        exibirMensagemBatalha(`${inimigoAtual.nome} está atordoado e perdeu a vez!${textoRodadas}`);
+
+        if (!jaAtordoadoNesteTurno && typeof tocarSomAtordoar === "function") {
+            tocarSomAtordoar();
+        }
+
+        await tocarEfeitoVisual("inimigo", "efeito-atordoar", 750, true);
+        atualizarStatusArena();
+        return;
+    }
+
+    if (acao === INIMIGO_DEFENDEU) {
+        if (typeof tocarSomDefesa === "function") tocarSomDefesa();
+        exibirMensagemBatalha(`${inimigoAtual.nome} assumiu postura defensiva!`);
+        atualizarStatusArena({ inimigoDefendendo: true });
+        await tocarEfeitoVisual("inimigo", "efeito-escudo", 700);
+        atualizarStatusArena();
+        return;
+    }
+
+    if (acao === CHEFE_CARREGOU) {
+        exibirMensagemBatalha(`${inimigoAtual.nome} está preparando um ataque especial!`);
+        atualizarStatusArena({ chefeCarregando: true });
+        await tocarEfeitoVisual("inimigo", "efeito-especial-chefe", 750);
+        atualizarStatusArena();
+        return;
+    }
+
     const esquivou = Boolean(ataqueInimigo.esquivou);
-    const mensagem = esquivou
-        ? `${prefixo}, mas você esquivou!`
-        : `${prefixo} e causou ${ataqueInimigo.dano} de dano!`;
+    const ehEspecial = Boolean(ataqueInimigo.especial || acao === CHEFE_ESPECIAL);
+    let mensagem;
+
+    if (esquivou) {
+        mensagem = ehEspecial
+            ? `${inimigoAtual.nome} lançou um ataque especial, mas você esquivou!`
+            : `${prefixo}, mas você esquivou!`;
+    } else if (ehEspecial) {
+        mensagem = `ATAQUE ESPECIAL! ${inimigoAtual.nome} golpeou com fúria e causou ${ataqueInimigo.dano} de dano!`;
+    } else {
+        mensagem = `${prefixo} e causou ${ataqueInimigo.dano} de dano!`;
+    }
 
     exibirMensagemBatalha(mensagem);
-    await animarAtaqueInimigo(inimigoAtual, esquivou);
+
+    if (ehEspecial) {
+        await tocarEfeitoVisual("inimigo", "efeito-especial-chefe", 500);
+        if (!esquivou) {
+            await Promise.all([
+                animarAtaqueInimigo(inimigoAtual, false),
+                tocarEfeitoVisual("jogador", "efeito-dano-pesado", 600, true)
+            ]);
+        } else {
+            await animarAtaqueInimigo(inimigoAtual, true);
+        }
+    } else {
+        await animarAtaqueInimigo(inimigoAtual, esquivou);
+    }
+
+    atualizarStatusArena();
 }
 
 async function tratarVitoriaBatalha() {
@@ -208,6 +410,7 @@ async function aoClicarAtacar() {
     await animarAtaqueJogador(inimigoAtual, esquivou);
 
     atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
+    atualizarStatusArena();
 
     // Se o inimigo morreu, ele não revida
     if (resultado.estado === BATALHA_VITORIA) {
@@ -246,16 +449,37 @@ async function aoClicarDefender() {
         return;
     }
 
-    
-    tocarSomDefesa();
-    
+    const resJogador = resultado.resultadoJogador ?? {};
+    const atordoou = Boolean(resJogador.atordoou || resJogador.atordoado);
 
-    exibirMensagemBatalha("Você se defendeu!");
+    if (typeof tocarSomDefesa === "function") tocarSomDefesa();
 
-    await executarContraAtaqueUI(resultado.ataqueInimigo, `${inimigoAtual.nome} atacou`);
+    atualizarStatusArena({
+        jogadorDefendendo: true,
+        ...(atordoou ? {
+            turnosAtordoadoInimigo: resJogador.turnosAtordoado ?? motorAtual?.turnosAtordoadoInimigo ?? 2
+        } : {})
+    });
+
+    if (atordoou) {
+        exibirMensagemBatalha(`Você se defendeu e atordoou ${inimigoAtual.nome}!`);
+        if (typeof tocarSomAtordoar === "function") tocarSomAtordoar();
+        await Promise.all([
+            tocarEfeitoVisual("jogador", "efeito-escudo", 700),
+            tocarEfeitoVisual("inimigo", "efeito-atordoar", 800, true)
+        ]);
+    } else {
+        exibirMensagemBatalha("Você se defendeu!");
+        await tocarEfeitoVisual("jogador", "efeito-escudo", 700);
+    }
+
+    await executarContraAtaqueUI(resultado.ataqueInimigo, `${inimigoAtual.nome} atacou`, {
+        jaAtordoadoNesteTurno: atordoou
+    });
 
     atualizarVidaJogador(jogador.vida, jogador.vidaMax);
     atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
+    atualizarStatusArena();
 
     if (resultado.estado === BATALHA_DERROTA) {
         exibirMensagemBatalha("Você foi derrotado!");
@@ -312,6 +536,7 @@ async function aoClicarFugir() {
     );
 
     atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+    atualizarStatusArena();
 
     if (resultado.estado === BATALHA_DERROTA) {
         exibirMensagemBatalha("Você foi derrotado!");
@@ -364,6 +589,9 @@ export function prepararTelaBatalha(inimigo = inimigoAtual) {
 
     atualizarVidaJogador(jogador.vida, jogador.vidaMax);
     atualizarVidaInimigo(inimigo.vida, inimigo.vidaMax);
+
+    limparEfeitosVisuaisArena();
+    atualizarStatusArena();
 
     exibirMensagemBatalha(`${inimigo.nome} bloqueia o seu caminho! Escolha uma ação para este turno.`);
 
@@ -436,6 +664,8 @@ export async function encerrarBatalha(resultado = BATALHA_FUGA) {
 
     definirInimigoBatalha(null);
     motorAtual = null;
+    limparEfeitosVisuaisArena();
+    atualizarStatusArena();
 }
 
 /**
@@ -614,7 +844,8 @@ document.addEventListener("DOMContentLoaded", () => {
             overlayInventario.classList.remove("inventario-visivel");
         }
 
-        const resultado = motorAtual.executarTurnoItem(evento.detail?.item);
+        const itemSelecionado = evento.detail?.item;
+        const resultado = motorAtual.executarTurnoItem(itemSelecionado);
 
         if (!resultado.executou) {
             exibirMensagemBatalha(
@@ -625,12 +856,21 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        if (typeof tocarSomUsarItem === "function") {
+            tocarSomUsarItem();
+        } else if (typeof tocarSomItem === "function") {
+            tocarSomItem();
+        }
+
         exibirMensagemBatalha(resultado.mensagemItem);
 
         permitirUsarItem(jogador.inventario.length > 0);
 
         atualizarVidaJogador(resultado.vidaJogadorAposItem ?? jogador.vida, jogador.vidaMax);
         atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
+        atualizarStatusArena();
+
+        await tocarEfeitoItem(itemSelecionado);
 
         // Verifica se o item derrotou o inimigo.
         if (resultado.estado === BATALHA_VITORIA) {
@@ -642,6 +882,7 @@ document.addEventListener("DOMContentLoaded", () => {
         await executarContraAtaqueUI(resultado.ataqueInimigo, `${inimigoAtual.nome} atacou`);
 
         atualizarVidaJogador(jogador.vida, jogador.vidaMax);
+        atualizarStatusArena();
 
         // Verifica se o jogador foi derrotado.
         if (resultado.estado === BATALHA_DERROTA) {
