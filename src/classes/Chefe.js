@@ -3,10 +3,10 @@ import { MULT_DANO_ESPECIAL } from "../constants/batalha.js";
 
 // Status base de cada chefe, antes do ajuste de dificuldade.
 export const CHEFES_POR_REGIAO = Object.freeze({
-    Floresta: Object.freeze({ nome: "Guardião da Floresta", vida: 100, forca: 16, defesa: 8,  velocidade: 18 }),
-    Cidade:   Object.freeze({ nome: "Rei dos Becos",        vida: 105, forca: 16, defesa: 9,  velocidade: 16 }),
+    Floresta: Object.freeze({ nome: "General da Floresta", vida: 100, forca: 16, defesa: 8,  velocidade: 18 }),
+    Cidade:   Object.freeze({ nome: "Terror dos Escombros",        vida: 105, forca: 16, defesa: 9,  velocidade: 16 }),
     Ruina:    Object.freeze({ nome: "Lich das Ruínas",      vida: 95,  forca: 17, defesa: 7,  velocidade: 22 }),
-    Montanha: Object.freeze({ nome: "Dragão de Gelo",       vida: 105, forca: 17, defesa: 8,  velocidade: 20 })
+    Montanha: Object.freeze({ nome: "Soberano da Neve",       vida: 105, forca: 17, defesa: 8,  velocidade: 20 })
 });
 
 const SPRITE_CHEFE_POR_REGIAO = Object.freeze({
