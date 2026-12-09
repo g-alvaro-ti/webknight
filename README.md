@@ -56,6 +56,12 @@ O jogo também pode ser jogado sem a utilização do Gemini. Para isso, existem 
 | Pedro Nunes | [![GitHub-PEDRO](https://img.shields.io/badge/PedroNunes0z-000?style=for-the-badge&logo=github&logoColor=30A3DC)](https://github.com/PedroNunes0z) |
 
 ---
+Créditos de assets utilizados:
+- [Pixelart backgrounds for a squad-based strategy RPG](https://www.behance.net/gallery/195922117/Pixelart-backgrounds-for-asquad-based-strategy-RPG)
+- [Tiny RPG Character Asset Pack 01 V2.0](https://zerie.itch.io/tiny-rpg-character-asset-pack)
+- [Tiny RPG Character Asset Pack 02 V2.0](https://zerie.itch.io/tiny-rpg-character-asset-pack-02)
+- [16x16 RPG Item Pack](https://alexs-assets.itch.io/16x16-rpg-item-pack)
+- [Animated Heart Container In Pixel Art](https://temok.itch.io/heart-container-animated-in-pixel-art)
 
 <p align="center">
 Desenvolvido como projeto acadêmico para o curso de <strong>Tecnologia em Sistemas para Internet</strong><br>

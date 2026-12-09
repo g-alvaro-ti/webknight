@@ -11,7 +11,9 @@
     box-sizing: border-box;
     min-height: 100vh;
     padding: 40px 16px 56px;
-    background: radial-gradient(circle at 50% 0%, #4a1226 0%, #1a0710 60%, #0b0306 100%);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(74, 18, 38, 0.55) 0%, rgba(26, 7, 16, 0.72) 60%, rgba(11, 3, 6, 0.85) 100%),
+        url("../trail.gif") center / cover no-repeat;
     color: #f2e9d8;
 }
 
