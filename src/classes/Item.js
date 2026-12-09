@@ -1,26 +1,12 @@
-import { ITENS } from "../constants/itens.js";
+import { ITENS, TIPOS_ITEM, CURA_PADRAO, CURA_MAIOR, DANO_MAGIA_BASE, DANO_MAGIA_POR_NIVEL } from "../constants/itens.js";
 
-/** Tipos de efeito que um item pode aplicar durante a batalha. */
-export const TIPOS_ITEM = Object.freeze({
-    CURA: "cura",
-    ATAQUE: "ataque",
-    BUFF: "buff"
-});
 
 // Valor de cada poção de buff, aplicado até o fim da batalha atual.
-const BUFFS = Object.freeze({
+export const BUFFS = Object.freeze({
     "porcao-furia": Object.freeze({ atributo: "forca", quantidade: 10 }),
     "porcao-ferro": Object.freeze({ atributo: "defesa", quantidade: 10 }),
     "porcao-agilidade": Object.freeze({ atributo: "velocidade", quantidade: 30 })
 });
-
-const CURA_PADRAO = 45;
-const CURA_MAIOR = 90;
-
-// Dano da magia de ataque: cresce com o nível do jogador (e ignora a defesa do inimigo).
-// Fórmula: BASE + POR_NIVEL * nível. No nível 1 dá 35, igual ao valor antigo.
-export const DANO_MAGIA_BASE = 27;
-export const DANO_MAGIA_POR_NIVEL = 8;
 
 // Nome e sprite de cada item vêm do catálogo de constantes, indexado pelo id.
 const CATALOGO = Object.freeze(

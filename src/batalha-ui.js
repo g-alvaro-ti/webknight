@@ -1,6 +1,6 @@
 import { abrirInventario, EVENTO_ITEM_SELECIONADO } from "./inventario.js";
 import { jogador } from "./painel-jogador.js";
-import { TIPOS_ITEM } from "./classes/Item.js";
+import { TIPOS_ITEM } from "./constants/itens.js";
 
 import { MotorBatalha } from "./motor-batalha.js";
 import { ACAO_ATACAR, ACAO_DEFENDER, ACAO_FUGIR,

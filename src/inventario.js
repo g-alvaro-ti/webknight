@@ -220,7 +220,9 @@ function aoClicarSlot(evento) {
 // Consome o item e mostra a mensagem do efeito no inventário e na batalha.
 function usarItemDoInventario(item) {
     if (!emBatalha) {
-        exibirMensagemInventario("Os itens só podem ser usados durante a batalha.");
+        exibirMensagemInventario(`
+            ${item.nome} - ${item.descricao}
+        `);
         return;
     }
 

@@ -62,6 +62,7 @@
 }
 #inventario-overlay.inventario-visivel {
     display: flex;
+    font-size: 20px;
 }
 
 /* ---- Janela do inventário ---- */
@@ -177,6 +178,7 @@
     font-size: clamp(0.48rem, 0.8vw, 0.62rem);
     color: var(--cor-cinza2);
     text-align: center;
+    font-size: 10px;
     line-height: 1.5;
     border-top: 1px solid var(--cor-cinza1);
     padding-top: 6px;
