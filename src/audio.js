@@ -4,9 +4,9 @@ class GerenciadorAudio {
     constructor() {
         this.musicasMapa = {
             "Floresta": new Audio("assets/audio/Musica mapa floresta.mp3"),
-            "Cidade":   new Audio("assets/audio/Musica mapa cidade.mp3"),
+            "Cidade":   new Audio("assets/audio/Village Under Attack.mp3"),
             "Montanha": new Audio("assets/audio/Musica mapa montanha.mp3"),
-            "Ruina":    new Audio("assets/audio/Musica mapa ruina.mp3")
+            "Ruina":    new Audio("assets/audio/Sector 7 Loop.mp3")
         };
 
         for (const musica of Object.values(this.musicasMapa)) {
@@ -40,6 +40,28 @@ class GerenciadorAudio {
         this.musicaAtual = null;
         this.cenarioAtual = "Floresta";
         this.timersEfeitos = {};
+        this.mutado = false;
+    }
+
+    alternarMudo() {
+        this.mutado = !this.mutado;
+
+        const todosAudios = [
+            ...Object.values(this.musicasMapa),
+            ...Object.values(this.musicasBatalha),
+            ...Object.values(this.efeitos)
+        ];
+
+        for (const audio of todosAudios) {
+            audio.muted = this.mutado;
+        }
+
+        document.querySelectorAll(".btn-mutar").forEach((botao) => {
+            botao.classList.toggle("mutado", this.mutado);
+            botao.textContent = this.mutado ? "🔇 MUDO" : "🔊 SOM";
+        });
+
+        return this.mutado;
     }
 
     tocarMusicaMapa(cenario) {
@@ -109,10 +131,16 @@ function tocarSomInimigo()                 { gerenciadorAudio.tocarEfeito("inimi
 function tocarSomItem()                    { gerenciadorAudio.tocarEfeito("item"); }
 function tocarSomMorte()                   { gerenciadorAudio.tocarEfeito("morte"); }
 function tocarSomVitoria()                 { gerenciadorAudio.tocarEfeito("vitoria"); }
+function alternarMudo()                    { return gerenciadorAudio.alternarMudo(); }
 
-// Toca o som de click ao apertar qualquer botão da interface
+// Toca o som de click ao apertar qualquer botão da interface e controla o botão de mutar
 document.addEventListener("click", (evento) => {
-    if (evento.target.closest("button")) {
-        tocarSomClick();
+    const botao = evento.target.closest("button");
+    if (!botao) return;
+
+    if (botao.classList.contains("btn-mutar")) {
+        alternarMudo();
     }
+
+    tocarSomClick();
 });
