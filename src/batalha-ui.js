@@ -109,7 +109,7 @@ export async function animarAtaqueJogador(inimigo = inimigoAtual, esquivou = fal
         await tocarSpriteBatalhaUmaVez("inimigo", spritesInimigo.HURT);
     }else{
         // Efeito sonoro pra indicar que esquivou
-        tocarSomCorrer();
+        tocarSomEsquiva();
     }
 }
 
@@ -130,7 +130,7 @@ export async function animarAtaqueInimigo(inimigo = inimigoAtual, esquivou = fal
         await tocarSpriteBatalhaUmaVez("jogador", CAVALEIRO.HURT);
     }else{
         // Efeito sonoro pra indicar que esquivou
-        tocarSomCorrer();
+        tocarSomEsquiva();
     }
 }
 

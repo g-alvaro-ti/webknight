@@ -28,9 +28,10 @@ class GerenciadorAudio {
             andar: new Audio("assets/audio/Som de andar.mp3"),
             ataque: new Audio("assets/audio/Som de ataque.mp3"),
             click: new Audio("assets/audio/Som de click.mp3"),
-            correr: new Audio("assets/audio/som de esquiva.mp3"),
+            correr: new Audio("assets/audio/som de correr.mp3"),
             defesa: new Audio("assets/audio/Som de defesa.mp3"),
             derrota: new Audio("assets/audio/Som de derrota.mp3"),
+            esquiva: new Audio("assets/audio/Som de esquiva.mp3"),
             inimigo: new Audio("assets/audio/Som de inimigo.mp3"),
             item: new Audio("assets/audio/Som de item.mp3"),
             morte: new Audio("assets/audio/som de morte.mp3"),
@@ -127,6 +128,7 @@ function tocarSomClick() { gerenciadorAudio.tocarEfeito("click"); }
 function tocarSomCorrer() { gerenciadorAudio.tocarEfeito("correr"); }
 function tocarSomDefesa() { gerenciadorAudio.tocarEfeito("defesa"); }
 function tocarSomDerrota() { gerenciadorAudio.tocarEfeito("derrota"); }
+function tocarSomEsquiva() { gerenciadorAudio.tocarEfeito("esquiva"); }
 function tocarSomInimigo() { gerenciadorAudio.tocarEfeito("inimigo", 2000); }
 function tocarSomItem() { gerenciadorAudio.tocarEfeito("item"); }
 function tocarSomMorte() { gerenciadorAudio.tocarEfeito("morte"); }
