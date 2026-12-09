@@ -302,7 +302,7 @@ async function executarContraAtaqueUI(ataqueInimigo, prefixo, { jaAtordoadoNeste
     }
 
     if (acao === CHEFE_CARREGOU) {
-        exibirMensagemBatalha(`${inimigoAtual.nome} está preparando um ataque especial!`);
+        exibirMensagemBatalha(`${inimigoAtual.nome} está carregando ${inimigoAtual.nomeEspecial ?? "um ataque especial"}! Defenda-se ou atordoe-o!`);
         atualizarStatusArena({ chefeCarregando: true });
         await tocarEfeitoVisual("inimigo", "efeito-especial-chefe", 750);
         atualizarStatusArena();
@@ -318,7 +318,7 @@ async function executarContraAtaqueUI(ataqueInimigo, prefixo, { jaAtordoadoNeste
             ? `${inimigoAtual.nome} lançou um ataque especial, mas você esquivou!`
             : `${prefixo}, mas você esquivou!`;
     } else if (ehEspecial) {
-        mensagem = `ATAQUE ESPECIAL! ${inimigoAtual.nome} golpeou com fúria e causou ${ataqueInimigo.dano} de dano!`;
+        mensagem = `${(inimigoAtual.nomeEspecial ?? "ATAQUE ESPECIAL").toUpperCase()}! ${inimigoAtual.nome} golpeou com fúria e causou ${ataqueInimigo.dano} de dano!`;
     } else {
         mensagem = `${prefixo} e causou ${ataqueInimigo.dano} de dano!`;
     }
@@ -398,12 +398,12 @@ async function aoClicarAtacar() {
         return;
     }
 
-    const { dano, esquivou } = resultado.resultadoJogador;
+     const { dano, esquivou, defendido } = resultado.resultadoJogador;
 
     exibirMensagemBatalha(
         esquivou
             ? `${inimigoAtual.nome} esquivou do seu ataque!`
-            : `Você atacou ${inimigoAtual.nome} e causou ${dano} de dano!`
+            : `Você atacou ${inimigoAtual.nome} e causou ${dano} de dano!${defendido ? " (a guarda dele reduziu o dano)" : ""}`
     );
 
     // Anima o ataque do jogador

@@ -1,4 +1,5 @@
 import { Inimigo } from "./Inimigo.js";
+import { MULT_DANO_ESPECIAL } from "../constants/batalha.js";
 
 // Status base de cada chefe, antes do ajuste de dificuldade.
 export const CHEFES_POR_REGIAO = Object.freeze({
@@ -24,6 +25,13 @@ const CLASSE_SPRITE_POR_REGIAO = Object.freeze({
     Cidade:   "troll-idle",
     Ruina:    "monster-idle",
     Montanha: "demon-idle"
+});
+
+const ESPECIAL_POR_REGIAO = Object.freeze({
+    Floresta: "Fúria da Floresta",
+    Cidade:   "Golpe Traiçoeiro",
+    Ruina:    "Maldição Arcana",
+    Montanha: "Sopro Gélido"
 });
 
 /** Chefe de fim de fase: um Inimigo muito mais forte, que dá mais experiência e não permite fuga. */
@@ -55,5 +63,14 @@ export class Chefe extends Inimigo {
     // Usado pela batalha: chefe não permite fuga e dá recompensa maior.
     get ehChefe() {
         return true;
+    }
+    
+    get nomeEspecial() {
+        return ESPECIAL_POR_REGIAO[this.regiao] ?? "Golpe Devastador";
+    }
+
+    // Dano do ataque especial: força x multiplicador, ignorando a defesa do alvo.
+    calcularDanoEspecial() {
+        return Math.round(this.forca * MULT_DANO_ESPECIAL);
     }
 }

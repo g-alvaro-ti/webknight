@@ -11,6 +11,7 @@ export const ACAO_FUGIR = "fugir";
 
 
 export const CHANCE_ATORDOAR = 0.30;
+export const TURNOS_ATORDOADO = 2;     
 export const MULT_ATORDOAR_CHEFE = 0.5;
 export const CHANCE_INIMIGO_DEFENDER = 0.15;
 export const CHANCE_INIMIGO_DEFENDER_VIDA_BAIXA = 0.35;
