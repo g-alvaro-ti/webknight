@@ -6,6 +6,7 @@ import {
     entrarComEmail,
     sairDaConta,
     traduzirErroAuth,
+    validarNomeUsuario,
     carregarProgressoFirebase,
     limparProgressoFirebase
 } from "./firebase.js";
@@ -304,12 +305,27 @@ document.addEventListener("DOMContentLoaded", () => {
             loginErro.hidden = true;
             loginErro.textContent = "";
         }
+
+        let nomeValidado = "";
+        if (modoCadastro) {
+            const validacaoNome = validarNomeUsuario(nome);
+            if (!validacaoNome.valido) {
+                if (loginErro) {
+                    loginErro.textContent = validacaoNome.erro;
+                    loginErro.hidden = false;
+                }
+                inputLoginNome?.focus();
+                return;
+            }
+            nomeValidado = validacaoNome.nome;
+        }
+
         if (btnSubmitLogin) btnSubmitLogin.disabled = true;
 
         try {
             const usuario = modoCadastro
-                ? await cadastrarComEmail(email, senha, nome)
-                : await entrarComEmail(email, senha, nome);
+                ? await cadastrarComEmail(email, senha, nomeValidado)
+                : await entrarComEmail(email, senha);
 
             atualizarBarraUsuario(usuario);
             formLogin.reset();

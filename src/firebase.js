@@ -38,13 +38,62 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
+export const TAMANHO_MIN_NOME = 3;
+export const TAMANHO_MAX_NOME = 20;
+const REGEX_NOME_PERMITIDO = /^[\p{L}\p{N} _-]+$/u;
+const REGEX_TEM_LETRA = /\p{L}/u;
+
 function normalizarEmail(email) {
     return String(email ?? "").trim().toLowerCase();
+}
+
+export function normalizarNomeUsuario(nome) {
+    return String(nome ?? "").trim().replace(/\s+/g, " ");
+}
+
+export function validarNomeUsuario(nome) {
+    const nomeLimpo = normalizarNomeUsuario(nome);
+
+    if (!nomeLimpo) {
+        return { valido: false, nome: nomeLimpo, erro: "Digite um nome para cadastrar sua conta." };
+    }
+    if (nomeLimpo.length < TAMANHO_MIN_NOME) {
+        return {
+            valido: false,
+            nome: nomeLimpo,
+            erro: `O nome deve ter pelo menos ${TAMANHO_MIN_NOME} caracteres.`
+        };
+    }
+    if (nomeLimpo.length > TAMANHO_MAX_NOME) {
+        return {
+            valido: false,
+            nome: nomeLimpo,
+            erro: `O nome deve ter no máximo ${TAMANHO_MAX_NOME} caracteres.`
+        };
+    }
+    if (!REGEX_NOME_PERMITIDO.test(nomeLimpo)) {
+        return {
+            valido: false,
+            nome: nomeLimpo,
+            erro: "O nome pode conter apenas letras, números, espaços, '-' e '_'."
+        };
+    }
+    if (!REGEX_TEM_LETRA.test(nomeLimpo)) {
+        return {
+            valido: false,
+            nome: nomeLimpo,
+            erro: "O nome deve conter pelo menos uma letra."
+        };
+    }
+
+    return { valido: true, nome: nomeLimpo, erro: "" };
 }
 
 export function traduzirErroAuth(erro) {
     const codigo = erro?.code || "";
     switch (codigo) {
+        case "auth/invalid-display-name":
+            return erro?.message || "Nome inválido. Verifique o nome digitado.";
         case "auth/invalid-email":
             return "E-mail inválido. Verifique o endereço digitado.";
         case "auth/email-already-in-use":
@@ -81,12 +130,16 @@ export function observarAutenticacao(callback) {
 
 export async function cadastrarComEmail(email, senha, nome) {
     const emailLimpo = normalizarEmail(email);
-    const nomeLimpo = String(nome ?? "").trim();
+    const validacaoNome = validarNomeUsuario(nome);
+
+    if (!validacaoNome.valido) {
+        const erro = new Error(validacaoNome.erro);
+        erro.code = "auth/invalid-display-name";
+        throw erro;
+    }
 
     const credencial = await createUserWithEmailAndPassword(auth, emailLimpo, senha);
-    if (nomeLimpo) {
-        await updateProfile(credencial.user, { displayName: nomeLimpo });
-    }
+    await updateProfile(credencial.user, { displayName: validacaoNome.nome });
     return credencial.user;
 }
 
