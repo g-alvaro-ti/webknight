@@ -169,6 +169,12 @@
     animation: batalha-badge-entrada 0.2s ease-out, batalha-badge-pulso 0.9s ease-in-out infinite;
 }
 
+.batalha-badge-esquiva {
+    --badge-cor: #ce93d8;
+    color: #fce4ff;
+    background-color: rgba(74, 20, 90, 0.95);
+}
+
 @keyframes batalha-badge-entrada {
     from {
         opacity: 0;
