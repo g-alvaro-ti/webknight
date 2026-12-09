@@ -28,10 +28,10 @@ class GerenciadorAudio {
             andar:   new Audio("assets/audio/Som de andar.mp3"),
             ataque:  new Audio("assets/audio/Som de ataque.mp3"),
             click:   new Audio("assets/audio/Som de click.mp3"),
-            correr:  new Audio("assets/audio/Som de correr.mp3"),
+            correr:  new Audio("assets/audio/som de esquiva.mp3"),
             defesa:  new Audio("assets/audio/Som de defesa.mp3"),
             derrota: new Audio("assets/audio/Som de derrota.mp3"),
-            inimigo: new Audio("assets/audio/Som de inimigo.mp3"),
+            inimigo: new Audio("assets/audio/som de perigo.mp3"),
             item:    new Audio("assets/audio/Som de item.mp3"),
             morte:   new Audio("assets/audio/som de morte.mp3"),
             vitoria: new Audio("assets/audio/Som de vitoria.mp3")
@@ -39,6 +39,7 @@ class GerenciadorAudio {
 
         this.musicaAtual = null;
         this.cenarioAtual = "Floresta";
+        this.timersEfeitos = {};
     }
 
     tocarMusicaMapa(cenario) {
@@ -74,12 +75,20 @@ class GerenciadorAudio {
         }
     }
 
-    tocarEfeito(nome) {
+    tocarEfeito(nome, duracaoMs = null) {
         const som = this.efeitos[nome];
         if (!som) return;
 
+        clearTimeout(this.timersEfeitos[nome]);
         som.currentTime = 0;
         som.play().catch(() => {});
+
+        if (duracaoMs) {
+            this.timersEfeitos[nome] = setTimeout(() => {
+                som.pause();
+                som.currentTime = 0;
+            }, duracaoMs);
+        }
     }
 }
 
@@ -96,7 +105,7 @@ function tocarSomClick()                   { gerenciadorAudio.tocarEfeito("click
 function tocarSomCorrer()                  { gerenciadorAudio.tocarEfeito("correr"); }
 function tocarSomDefesa()                  { gerenciadorAudio.tocarEfeito("defesa"); }
 function tocarSomDerrota()                 { gerenciadorAudio.tocarEfeito("derrota"); }
-function tocarSomInimigo()                 { gerenciadorAudio.tocarEfeito("inimigo"); }
+function tocarSomInimigo()                 { gerenciadorAudio.tocarEfeito("inimigo", 2000); }
 function tocarSomItem()                    { gerenciadorAudio.tocarEfeito("item"); }
 function tocarSomMorte()                   { gerenciadorAudio.tocarEfeito("morte"); }
 function tocarSomVitoria()                 { gerenciadorAudio.tocarEfeito("vitoria"); }
