@@ -6,6 +6,7 @@
 
 
 const CHAVES_GEMINI_STORAGE = "webknight:chaves-gemini";
+const STATUS_SEM_COTA = [401, 403, 429];
 
 // Chaves cadastradas e índice da próxima que o rodízio vai usar
 let chavesGemini = [];
@@ -54,11 +55,49 @@ function removerChaveGemini(indice) {
 // Rodízio: devolve a próxima chave da lista e avança (volta ao início no fim).
 // Sem chaves cadastradas, devolve uma string vazia.
 function proximaChaveGemini() {
-    if (chavesGemini.length === 0) return "";
+    const chave = chaveAtualGemini();
 
-    const chave = chavesGemini[indiceChaveEmUso % chavesGemini.length];
-    indiceChaveEmUso = (indiceChaveEmUso + 1) % chavesGemini.length;
+    if(!chave)
+        return ""
+    
+    avancarChaveGemini(false);
     return chave;
+}
+
+function chaveAtualGemini() {
+    if(chavesGemini.length === 0)
+        return "";
+    return chavesGemini[indiceChaveEmUso % chavesGemini.length]
+}
+
+function avancarChaveGemini(atualizarTela = false) {
+    if(chavesGemini.length === 0)
+        return "";
+
+    indiceChaveEmUso = (indiceChaveEmUso + 1) % chavesGemini.length;
+
+    if(atualizarTela)
+        renderizarListaChaves();
+
+    return chavesGemini[indiceChaveEmUso];
+}
+
+function verificarErroCota(erro) {
+    if(!erro)
+        return true;
+
+    const codigoStatus = Number(erro.status);
+    
+    if(STATUS_SEM_COTA.includes(codigoStatus))
+        return true;
+
+    const mensagem = typeof erro.message === "string" ? erro.message.toLowerCase() : "";
+    
+    return (
+        mensagem.includes("quota") ||
+        mensagem.includes("resource_exhausted") ||
+        mensagem.includes("api key")
+    );
 }
 
 function mascararChaveGemini(chave) {

@@ -15,6 +15,9 @@ let textoAnimacaoGemini = document.querySelector("#texto-animacao-gemini")
 
 let usarGemini = false; // Flag para definir quando usar a ia ou não mesmo com a chave api importada.
 
+const ultimoMapaPorRegiao = new Map();
+let ultimoCenarioGerado = null;
+
 // Impede a geração sem chave: mostra a mensagem de erro abaixo dos botões do modal
 function temChaveCadastrada() {
     if (obterChavesGemini().length > 0) return true;
@@ -38,8 +41,19 @@ export function cenario_aleatorio(lista_regiao){
     return lista_regiao[indice];
 }
 
-function gerar_prompt_mapa(lista_regiao){
-    const cenario = cenario_aleatorio(lista_regiao)
+function sortearProximoCenario(cenarioReferencia = ultimoCenarioGerado) {
+    if(!cenarioReferencia) {
+        const cenarioSorteado = cenario_aleatorio(lista_regiao);
+        ultimoCenarioGerado = cenarioSorteado;
+        return cenarioSorteado;
+    }
+
+    const proximo = obterProximoCenario(cenarioReferencia);
+    ultimoCenarioGerado = proximo;
+    return proximo;
+}
+
+function gerar_prompt_mapa(cenario = sortearProximoCenario()){
     const prompt = `
     Gere um mapa para um jogo de RPG no cenário ${cenario}.
 
@@ -113,110 +127,101 @@ function exibirMapaCarregamento() {
 
 async function chamar_gemini(prompt) {
     exibirMapaCarregamento();
-    const API_KEY = proximaChaveGemini();
+
+    return executarComFailover(async (API_KEY) => {
+        let erro = null;
     
-    if (!API_KEY) {
-        throw new Error("Chave de API não informada.");
-    }
-
-    let erro = null;
-
-    for (const modelo of CONFIG_GEMINI.MODELOS) {
-        const URL = `${CONFIG_GEMINI.URL_BASE}/${modelo}:generateContent`;
-
-        try {
-            const resposta = await fetch(URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": API_KEY
-                },
-                signal: AbortSignal.timeout(CONFIG_GEMINI.TIMEOUT_MAPA_MS),
-                body: JSON.stringify({
-                    contents: [
-                        {
-                            parts: [
-                                {
-                                    text: prompt
-                                }
-                            ]
-                        }
-                    ],
-
-                    // Força o resultado do prompt ser JSON, com essa exata estrutura:
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        responseSchema: {
-                            type: "OBJECT",
-                            properties: {
-                                tipo_cenario: {
-                                    type: "STRING"
-                                },
-                                descricao: {
-                                    type: "STRING"
-                                },
-                                matriz_mapa: {
-                                    type: "ARRAY",
-                                    items: {
+        for (const modelo of CONFIG_GEMINI.MODELOS) {
+            const URL = `${CONFIG_GEMINI.URL_BASE}/${modelo}:generateContent`;
+    
+            try {
+                const resposta = await fetch(URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": API_KEY
+                    },
+                    signal: AbortSignal.timeout(CONFIG_GEMINI.TIMEOUT_MAPA_MS),
+                    body: JSON.stringify({
+                        contents: [
+                            {
+                                parts: [
+                                    {
+                                        text: prompt
+                                    }
+                                ]
+                            }
+                        ],
+    
+                        // Força o resultado do prompt ser JSON, com essa exata estrutura:
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    tipo_cenario: {
+                                        type: "STRING"
+                                    },
+                                    descricao: {
+                                        type: "STRING"
+                                    },
+                                    matriz_mapa: {
                                         type: "ARRAY",
                                         items: {
-                                            type: "INTEGER"
+                                            type: "ARRAY",
+                                            items: {
+                                                type: "INTEGER"
+                                            }
                                         }
+                                    },
+                                    quantidade_inimigos: {
+                                        type: "INTEGER"
                                     }
                                 },
-                                quantidade_inimigos: {
-                                    type: "INTEGER"
-                                }
-                            },
-                            required: [
-                                "tipo_cenario",
-                                "descricao",
-                                "matriz_mapa",
-                                "quantidade_inimigos"
-                            ]
+                                required: [
+                                    "tipo_cenario",
+                                    "descricao",
+                                    "matriz_mapa",
+                                    "quantidade_inimigos"
+                                ]
+                            }
                         }
-                    }
-                })
-            });
+                    })
+                });
+    
+                await analizarStatusResposta(resposta, modelo);
+    
+                const dados = await resposta.json();
+                const texto = dados.candidates?.[0]?.content?.parts
+                    ?.map(parte => parte.text ?? "")
+                    .join("");
+                
+                console.log("Sucesso");
+                return texto || "O Gemini não retornou um texto.";
+    
+            } catch (error) {
+                erro = error
+                console.error("Erro ao chamar a API:", erro.message);
 
-            if (!resposta.ok) {
-                const detalhe = await resposta.text();
+                if(verificarErroCota(erro))
+                    throw erro;
+            } 
+        }
+    
+        console.error("Todos os modelos falharam:", erro?.message);
+    
+        throw erro;
+    });
 
-                if(resposta.status == 503 || resposta.status === 429) {
-                    console.warn(`Modelo ${modelo} indisponível (${resposta.status}), tentando próximo...`);
-                    erro = new Error(`Erro HTTP ${resposta.status}: ${detalhe}`);
-                    continue;
-                }
-
-                throw new Error(`Erro HTTP ${resposta.status}: ${detalhe}`);
-            }
-
-            const dados = await resposta.json();
-            const texto = dados.candidates?.[0]?.content?.parts
-                ?.map(parte => parte.text ?? "")
-                .join("");
-            
-            console.log("Sucesso");
-            return texto || "O Gemini não retornou um texto.";
-
-        } catch (error) {
-            erro = error
-            console.error("Erro ao chamar a API:", erro.message);
-        } 
-    }
-
-    console.error("Todos os modelos falharam:", erro?.message);
-
-    throw erro;
 }
 
 // Gera um mapa com o Gemini (cenario sorteado) e monta a nova tela do mapa.
 // Retorna o resultado completo (tipo_cenario, descricao, matriz_mapa) pra
 // alimentar a narrativa logo em seguida.
-async function gerarMapaGemini(cenarioSorteado = cenario_aleatorio(LISTA_REGIOES)) {
+async function gerarMapaGemini(cenarioSorteado = sortearProximoCenario()) {
     console.log("Resultado do prompt:");
 
-    const texto = gerar_prompt_mapa([cenarioSorteado]);
+    const texto = gerar_prompt_mapa(cenarioSorteado);
     const resposta_prompt = await chamar_gemini(texto);
 
     console.log(resposta_prompt);
@@ -229,6 +234,8 @@ async function gerarMapaGemini(cenarioSorteado = cenario_aleatorio(LISTA_REGIOES
     const cenarioFinal = (typeof CORES_REGIOES !== "undefined" && CORES_REGIOES[resultado.tipo_cenario])
         ? resultado.tipo_cenario
         : cenarioSorteado;
+
+    ultimoCenarioGerado = cenarioFinal;
 
     // Gera o mapa no HTML, com a função do mapa.js
     gerarMapa(
@@ -244,10 +251,10 @@ async function gerarMapaGemini(cenarioSorteado = cenario_aleatorio(LISTA_REGIOES
 // Geração padrão: sorteia o cenário, monta o mapa padrão local e
 // exibe o texto de abertura correspondente. Tudo sem depender da API.
 async function gerarMapaPadrao() {
-    const cenario = cenario_aleatorio(LISTA_REGIOES);
-    const matrizPadrao = MAPAS_PADRAO[cenario] || MAPAS_PADRAO[REGIOES.FLORESTA];
+    const cenario = sortearProximoCenario();
+    const { matriz_mapa } = obterMapaPadrao(cenario);
 
-    gerarMapa(matrizPadrao.map(linha => [...linha]), cenario);
+    gerarMapa(matriz_mapa, cenario);
     exibirNarrativa(NARRATIVAS_PADRAO[cenario]);
 
     // registra o texto de abertura na Narrativa. Sem isso, a primeira troca de mapa
@@ -340,8 +347,17 @@ function mapaMatrizValida(matriz) {
 /** Retorna uma cópia de um dos mapas padrão locais para o cenário informado. */
 export function obterMapaPadrao(cenario) {
     const cenarioValido = MAPAS_PADRAO[cenario] ? cenario : REGIOES.FLORESTA;
+    const mapasRegiao = MAPAS_PADRAO[cenarioValido];
+    const ultimoIndice = ultimoMapaPorRegiao.get(cenarioValido);
+    let indiceEscolhido = Math.floor(Math.random() * mapasRegiao.length);
+
+    if(mapasRegiao.length > 1 && indiceEscolhido === ultimoIndice)
+        indiceEscolhido = (indiceEscolhido + 1) % mapasRegiao.length;
+
+    ultimoMapaPorRegiao.set(cenarioValido, indiceEscolhido);
+
     return {
-        matriz_mapa: MAPAS_PADRAO[cenarioValido].map(linha => [...linha]),
+        matriz_mapa: mapasRegiao[indiceEscolhido].map(linha => [...linha]),
         tipo_cenario: cenarioValido
     };
 }
@@ -357,18 +373,24 @@ function obterProximoCenario(cenarioAtual) {
 // Solicita um novo mapa: via Gemini (se houver chave cadastrada) ou via mapa padrão local
 export async function solicitarNovoMapa(cenario) {
     const temChave = obterChavesGemini().length > 0;
+    const usandoGemini = temChave && usarGemini;
+    const cenarioAlvo = (!usandoGemini || !cenario || cenario === ultimoCenarioGerado) ? sortearProximoCenario(ultimoCenarioGerado) : cenario;
 
-    if (temChave && usarGemini) {
+    if (usandoGemini) {
         try {
             console.log(`Gerando mapa para: ${cenario}`);
-            const prompt = gerar_prompt_mapa([cenario]);
+            const prompt = gerar_prompt_mapa(cenarioAlvo);
             const respostaPrompt = await chamar_gemini(prompt);
             const resultado = JSON.parse(respostaPrompt);
 
             if (resultado && mapaMatrizValida(resultado.matriz_mapa)) {
+                const cenarioFinal = (typeof CORES_REGIOES !== "undefined" && CORES_REGIOES[resultado.tipo_cenario]) ? resultado.tipo_cenario : cenarioAlvo;
+
+                ultimoCenarioGerado = cenarioFinal;
+
                 return {
                     matriz_mapa: resultado.matriz_mapa,
-                    tipo_cenario: cenario
+                    tipo_cenario: cenarioFinal
                 };
             }
         } catch (erro) {
@@ -376,8 +398,10 @@ export async function solicitarNovoMapa(cenario) {
         }
     }
 
+    ultimoCenarioGerado = cenarioAlvo;
+
     // Fallback local se não houver chave ou requisição falhar
-    return obterMapaPadrao(cenario);
+    return obterMapaPadrao(cenarioAlvo);
 }
 
 // ============================================================
@@ -416,45 +440,93 @@ async function garantirNarrativa() {
 // Chamada ao Gemini que retorna TEXTO SIMPLES.
 // (a chamar_gemini() do mapa força um schema JSON de mapa, então não serve aqui)
 async function chamar_gemini_texto(prompt) {
-    const API_KEY = proximaChaveGemini();
-    if (!API_KEY) throw new Error("Nenhuma chave da API do Gemini cadastrada nas configurações.");
+    return executarComFailover(async (API_KEY) => {
+        let erro = null;
+    
+        for (const modelo of CONFIG_GEMINI.MODELOS) {
+            const url = `${CONFIG_GEMINI.URL_BASE}/${modelo}:generateContent`;
+    
+            try {
+                const resposta = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": API_KEY
+                    },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            temperature: 0.9,
+                        }
+                    }),
+                    signal: AbortSignal.timeout(CONFIG_GEMINI.TIMEOUT_NARRATIVA_MS)
+                });
+    
+                await analizarStatusResposta(resposta, modelo);
+    
+                const dados = await resposta.json();
+                return dados.candidates?.[0]?.content?.parts
+                    ?.map(parte => parte.text ?? "")
+                    .join("") ?? "";
+            } catch(error) {
+                erro = error;
+                console.warn(`Falha com o modelo ${modelo}:`, erro.message);
 
-    let erro = null;
-
-    for (const modelo of CONFIG_GEMINI.MODELOS) {
-        const url = `${CONFIG_GEMINI.URL_BASE}/${modelo}:generateContent`;
-
-        try {
-            const resposta = await fetch(url, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": API_KEY
-                },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: {
-                        temperature: 0.9,
-                    }
-                }),
-                signal: AbortSignal.timeout(CONFIG_GEMINI.TIMEOUT_NARRATIVA_MS)
-            });
-
-            if (!resposta.ok) {
-                throw new Error(`Erro HTTP ${resposta.status}: ${await resposta.text()}`);
+                if(verificarErroCota(erro))
+                    throw erro;
             }
-
-            const dados = await resposta.json();
-            return dados.candidates?.[0]?.content?.parts
-                ?.map(parte => parte.text ?? "")
-                .join("") ?? "";
-        } catch(error) {
-            erro = error;
-            console.warn(`Falha com o modelo ${modelo}:`, erro.message);
         }
-    }
+        throw erro;
+    });
+}
+
+/*
+ * Essa função realiza a verificação da resposta recebida da api do gemini
+ * para identificar possíveis erros.
+ */
+async function analizarStatusResposta(resposta, modelo) {
+    if(resposta.ok)
+        return;
+
+    const detalhe = await resposta.text();
+    const erro = new Error(`Erro HTTP ${resposta.status} (${modelo}): ${detalhe}`);
+    erro.status = resposta.status;
+
+    if (resposta.status === 503)
+        console.warn(`Modelo ${modelo} indisponível (503).`);
 
     throw erro;
+}
+
+/**
+ * Essa função tem como objetivo executar a chamada ao gemini passando uma chave API por vez
+ * e trocar para a próxima se der erro de cota ou autenticação. 
+ */
+async function executarComFailover(requisicaoGemini) {
+    const totalChaves = obterChavesGemini().length;
+
+    if(totalChaves === 0)
+        throw new Error("Erro: Nenhuma chave API informada!");
+
+    let chave = proximaChaveGemini();
+    let ultimoErro = null;
+
+    for(let tentativa = 0; tentativa < totalChaves; tentativa++) {
+        try {
+            return await requisicaoGemini(chave);
+        } catch (erro) {
+            ultimoErro = erro;
+
+            const trocar = verificarErroCota(erro) && tentativa < (totalChaves - 1);
+
+            if(trocar)
+                chave = avancarChaveGemini(true);
+            else
+                throw erro;
+        }
+    }
+        
+    throw ultimoErro;
 }
 
 // Mostra o texto na área de narrativa da tela (.jogo-narrativa).
@@ -582,6 +654,11 @@ export async function reiniciarEstadoNovoJogo() {
         max_experiencia: 100,
         inventario: ["porcao-cura"]
     });
+
+    // Reinicia o estado da lógica de alternar mapas.
+    ultimoCenarioGerado = null;
+    ultimoMapaPorRegiao.clear();
+
     reiniciarFaseAtual();
     await iniciarNarrativa(jogador, null);
     sincronizarPainelJogador();
