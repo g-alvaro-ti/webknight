@@ -160,6 +160,12 @@ export function atualizarStatusArena(overrides = {}) {
     if (statusJogador) {
         statusJogador.replaceChildren();
 
+        if (overrides.jogadorEsquivou) {
+            statusJogador.appendChild(
+                criarBadgeStatus("ESQUIVOU", ["batalha-badge-esquiva"])
+            );
+        }
+
         const jogadorDefendendo = overrides.jogadorDefendendo ?? Boolean(motorAtual?.defendendo);
         if (jogadorDefendendo) {
             statusJogador.appendChild(criarBadgeStatus("Defendendo", ["batalha-badge-defesa"]));
@@ -175,6 +181,12 @@ export function atualizarStatusArena(overrides = {}) {
 
     if (statusInimigo) {
         statusInimigo.replaceChildren();
+
+        if (overrides.inimigoEsquivou) {
+            statusInimigo.appendChild(
+                criarBadgeStatus("ESQUIVOU", ["batalha-badge-esquiva"])
+            );
+        }
 
         const turnosAtordoado = overrides.turnosAtordoadoInimigo
             ?? Number(motorAtual?.turnosAtordoadoInimigo ?? motorAtual?.turnosAtordoado ?? 0);
@@ -324,6 +336,7 @@ async function executarContraAtaqueUI(ataqueInimigo, prefixo, { jaAtordoadoNeste
     }
 
     exibirMensagemBatalha(mensagem);
+    atualizarStatusArena({jogadorEsquivou: esquivou});
 
     if (ehEspecial) {
         await tocarEfeitoVisual("inimigo", "efeito-especial-chefe", 500);
@@ -410,7 +423,7 @@ async function aoClicarAtacar() {
     await animarAtaqueJogador(inimigoAtual, esquivou);
 
     atualizarVidaInimigo(inimigoAtual.vida, inimigoAtual.vidaMax);
-    atualizarStatusArena();
+    atualizarStatusArena({inimigoEsquivou: esquivou});
 
     // Se o inimigo morreu, ele não revida
     if (resultado.estado === BATALHA_VITORIA) {
