@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WebKnight — RPG de combate em turnos em pixel art no navegador, com mapas procedurais e narrativa adaptativa gerada por Google Gemini.">
+    <title>WebKnight — RPG de Turnos em Pixel Art</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <!-- Barra de navegação fixa -->
+    <header class="navbar" id="topo">
+        <div class="container navbar-inner">
+            <a href="#topo" class="brand" aria-label="WebKnight Início">
+                <span class="brand-sprite sprite-pixel" aria-hidden="true"></span>
+                <span class="brand-nome">WEBKNIGHT</span>
+            </a>
+
+            <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="nav-links" id="nav-links" aria-label="Navegação principal">
+                <a href="#sobre">O Jogo</a>
+                <a href="#como-jogar">Jogabilidade</a>
+                <a href="#regioes">Regiões</a>
+                <a href="#bestiario">Bestiário</a>
+                <a href="#itens">Itens</a>
+                <a href="#ia">Gemini IA</a>
+                <a href="#equipe">Equipe</a>
+                <a href="../index.html" class="btn-pixel btn-nav-jogar">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12 1h3v3l-7 7-3-3 7-7ZM2 8l6 6-1 1-6-6 1-1Zm2 3 1 1-2 2-1-1 2-2ZM1 13h2v2H1v-2Z"/></svg>
+                    JOGAR
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-bg" aria-hidden="true"></div>
+            <div class="hero-overlay" aria-hidden="true"></div>
+
+            <div class="container hero-grid">
+                <div class="hero-texto">
+                    <div class="hero-badge">
+                        <span class="badge-dot"></span>
+                        RPG DE TURNOS • PIXEL ART • NAVEGADOR
+                    </div>
+
+                    <h1 class="hero-titulo">WEBKNIGHT</h1>
+
+                    <p class="hero-subtitulo">
+                        Você acorda em uma floresta escura sem saber como chegou ali.
+                        Explore cenários desconhecidos, enfrente criaturas em combates por turnos
+                        e molde uma narrativa viva que reage a cada decisão sua.
+                    </p>
+
+                    <div class="hero-acoes">
+                        <a href="../index.html" class="btn-pixel btn-primario">
+                            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12 1h3v3l-7 7-3-3 7-7ZM2 8l6 6-1 1-6-6 1-1Zm2 3 1 1-2 2-1-1 2-2ZM1 13h2v2H1v-2Z"/></svg>
+                            JOGAR AGORA
+                        </a>
+                        <a href="#como-jogar" class="btn-pixel btn-secundario">
+                            <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M1 2h6v1h2V2h6v11H9v1H7v-1H1V2Zm2 2v7h4V4H3Zm6 0v7h4V4H9ZM4 5.5h2v1H4v-1ZM4 8h2v1H4V8Zm6-2.5h2v1h-2v-1Zm0 2.5h2v1h-2V8Z"/></svg>
+                            VER GAMEPLAY
+                        </a>
+                    </div>
+
+                    <dl class="hero-metricas">
+                        <div class="metrica-item">
+                            <dt>Biomas</dt>
+                            <dd>4 Regiões</dd>
+                        </div>
+                        <div class="metrica-item">
+                            <dt>Chefes</dt>
+                            <dd>A cada 5 fases</dd>
+                        </div>
+                        <div class="metrica-item">
+                            <dt>Tabuleiro</dt>
+                            <dd>Grade 10 × 15</dd>
+                        </div>
+                        <div class="metrica-item">
+                            <dt>Narrativa & Mapa</dt>
+                            <dd>IA Gemini + Offline</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Cartão visual com captura real do jogo e sprites animados -->
+                <div class="hero-vitrine">
+                    <div class="moldura-rpg vitrine-card">
+                        <div class="vitrine-topo">
+                            <span class="vitrine-tag">TELA INICIAL ATUAL DO JOGO</span>
+                            <span class="vitrine-status">HTML5 • CSS3 • JS</span>
+                        </div>
+                        <div class="vitrine-tela">
+                            <div class="tela-inicial-mini" role="img" aria-label="Tela inicial atual do WebKnight com Login, Jogar, Introdução, Placar e Configurações">
+                                <div class="mini-barra-topo">
+                                    <span class="mini-btn-conta">LOGIN</span>
+                                </div>
+                                <div class="mini-divisoria"></div>
+                                <div class="mini-menu">
+                                    <strong>WEBKNIGHT</strong>
+                                    <span>Uma aventura está prestes a começar...</span>
+                                    <div class="mini-botoes">
+                                        <span class="mini-btn">
+                                            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12 1h3v3l-7 7-3-3 7-7ZM2 8l6 6-1 1-6-6 1-1Zm2 3 1 1-2 2-1-1 2-2ZM1 13h2v2H1v-2Z"/></svg>
+                                            JOGAR!
+                                        </span>
+                                        <span class="mini-btn">
+                                            <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M1 2h6v1h2V2h6v11H9v1H7v-1H1V2Zm2 2v7h4V4H3Zm6 0v7h4V4H9ZM4 5.5h2v1H4v-1ZM4 8h2v1H4V8Zm6-2.5h2v1h-2v-1Zm0 2.5h2v1h-2V8Z"/></svg>
+                                            INTRODUÇÃO
+                                        </span>
+                                        <span class="mini-btn">
+                                            <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4 2h8v5h-1v2h-1v1H6V9H5V7H4V2ZM1 3h3v1H2v2h2v1H1V3Zm11 0h3v4h-3V6h2V4h-2V3ZM7 10h2v2H7v-2Zm-2 2h6v1h1v2H4v-2h1v-1Z"/></svg>
+                                            PLACAR
+                                        </span>
+                                        <span class="mini-btn">
+                                            <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M7 1h2v2.2l1.6.6 1.5-1.5 1.6 1.6-1.5 1.5.6 1.6H15v2h-2.2l-.6 1.6 1.5 1.5-1.6 1.6-1.5-1.5-1.6.6V15H7v-2.2l-1.6-.6-1.5 1.5-1.6-1.6 1.5-1.5-.6-1.6H1V7h2.2l.6-1.6-1.5-1.5 1.6-1.6 1.5 1.5 1.6-.6V1Zm1 4.5A2.5 2.5 0 1 0 8 10.5 2.5 2.5 0 0 0 8 5.5Z"/></svg>
+                                            CONFIGURAÇÕES
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mini-corrida" aria-hidden="true">
+                                    <span class="mini-corredor mini-cavaleiro"></span>
+                                    <span class="mini-corredor mini-monstro"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="vitrine-rodape">
+                            <div class="vitrine-hud-item">
+                                <img src="../assets/sprites/heart-icon-16px.png" alt="Ícone de vida" class="pixel-icon">
+                                <span>HP 100</span>
+                            </div>
+                            <div class="vitrine-hud-item">
+                                <img src="../assets/sprites/potion-hp.png" alt="Poção de Cura" class="pixel-icon">
+                                <span>Inventário</span>
+                            </div>
+                            <div class="vitrine-hud-item">
+                                <img src="../assets/img/logotypes/Google_Gemini_icon.svg" alt="Ícone Gemini" class="gemini-mini">
+                                <span>Modo IA ou Padrão</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Homenagem animada à perseguição da tela inicial -->
+            <div class="hero-perseguicao" aria-hidden="true">
+                <div class="corredor corredor-cavaleiro">
+                    <span class="balao-help">HELP!</span>
+                </div>
+                <div class="corredor corredor-monstro"></div>
+            </div>
+        </section>
+
+        <!-- SOBRE / PILARES DO JOGO -->
+        <section class="secao secao-escura" id="sobre">
+            <div class="container">
+                <header class="secao-cabecalho">
+                    <span class="secao-kicker">SOBRE O PROJETO</span>
+                    <h2>Uma jornada onde seu estilo escreve a história</h2>
+                    <p>
+                        Desenvolvido como projeto acadêmico no curso de Tecnologia em Sistemas para Internet (IF Sudeste MG),
+                        WebKnight combina exploração tática em grade, combate por turnos e geração procedural com Inteligência Artificial.
+                    </p>
+                </header>
+
+                <div class="pilares-grid">
+                    <article class="moldura-rpg pilar-card">
+                        <div class="pilar-icone">
+                            <img src="../assets/sprites/Soldier_Idle1.png" alt="Cavaleiro" class="pixel-icon-lg">
+                        </div>
+                        <h3>Exploração Simultânea</h3>
+                        <p>
+                            Mova-se quadrado a quadrado com <strong>WASD</strong> ou as setas. A cada passo seu,
+                            os inimigos também avançam pelo tabuleiro 10×15 em busca de confronto.
+                        </p>
+                    </article>
+
+                    <article class="moldura-rpg pilar-card">
+                        <div class="pilar-icone">
+                            <img src="../assets/sprites/magic-attack.png" alt="Magia" class="pixel-icon-lg">
+                        </div>
+                        <h3>Combate Estratégico</h3>
+                        <p>
+                            Ataque, defenda para reduzir o dano e tentar <strong>atordoar</strong> o inimigo por 2 turnos,
+                            use poções do inventário ou arrisque uma fuga baseada em velocidade.
+                        </p>
+                    </article>
+
+                    <article class="moldura-rpg pilar-card">
+                        <div class="pilar-icone">
+                            <img src="../assets/sprites/potion-fury.png" alt="Evolução" class="pixel-icon-lg">
+                        </div>
+                        <h3>Evolução & Placar Global</h3>
+                        <p>
+                            Derrote monstros para ganhar XP, subir de nível e escolher qual atributo aprimorar
+                            (Vida, Força, Defesa ou Velocidade), salvando seu progresso e pontuação no placar global.
+                        </p>
+                    </article>
+
+                    <article class="moldura-rpg pilar-card">
+                        <div class="pilar-icone">
+                            <img src="../assets/img/logotypes/Google_Gemini_icon.svg" alt="Google Gemini" class="gemini-icone-lg">
+                        </div>
+                        <h3>Narrativa Reativa</h3>
+                        <p>
+                            Batalhar contra tudo, desviar dos conflitos ou coletar cada item do chão:
+                            a narrativa acompanha o seu comportamento ao longo das regiões.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- JOGABILIDADE / SHOWCASE INTERATIVO -->
+        <section class="secao secao-padrao" id="como-jogar">
+            <div class="container">
+                <header class="secao-cabecalho">
+                    <span class="secao-kicker">GAMEPLAY EM AÇÃO</span>
+                    <h2>Do mapa ao duelo em turnos</h2>
+                    <p>
+                        Alterne entre os modos abaixo para ver o fluxo real da aventura dentro do navegador.
+                    </p>
+                </header>
+
+                <div class="showcase-wrapper moldura-rpg">
+                    <div class="showcase-tabs" role="tablist" aria-label="Etapas da jogabilidade">
+                        <button class="showcase-tab ativa" role="tab" aria-selected="true" data-tab="mapa">
+                            1. Exploração no Mapa
+                        </button>
+                        <button class="showcase-tab" role="tab" aria-selected="false" data-tab="batalha">
+                            2. Batalha em Turnos
+                        </button>
+                        <button class="showcase-tab" role="tab" aria-selected="false" data-tab="menu">
+                            3. Menu, Save & Guia
+                        </button>
+                    </div>
+
+                    <div class="showcase-conteudo">
+                        <div class="showcase-midia">
+                            <img id="showcase-img" src="../assets/repo/gif-mapa.gif" alt="Jogador explorando o mapa de WebKnight">
+                            <div id="showcase-menu-preview" class="tela-inicial-mini tela-inicial-mini-lg" hidden role="img" aria-label="Tela inicial completa do WebKnight com os botões Login, Jogar, Introdução, Placar e Configurações">
+                                <div class="mini-barra-topo">
+                                    <span class="mini-btn-conta">LOGIN</span>
+                                </div>
+                                <div class="mini-divisoria"></div>
+                                <div class="mini-menu">
+                                    <strong>WEBKNIGHT</strong>
+                                    <span>Uma aventura está prestes a começar...</span>
+                                    <div class="mini-botoes">
+                                        <span class="mini-btn">
+                                            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12 1h3v3l-7 7-3-3 7-7ZM2 8l6 6-1 1-6-6 1-1Zm2 3 1 1-2 2-1-1 2-2ZM1 13h2v2H1v-2Z"/></svg>
+                                            JOGAR!
+                                        </span>
+                                        <span class="mini-btn">
+                                            <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M1 2h6v1h2V2h6v11H9v1H7v-1H1V2Zm2 2v7h4V4H3Zm6 0v7h4V4H9ZM4 5.5h2v1H4v-1ZM4 8h2v1H4V8Zm6-2.5h2v1h-2v-1Zm0 2.5h2v1h-2V8Z"/></svg>
+                                            INTRODUÇÃO
+                                        </span>
+                                        <span class="mini-btn">
+                                            <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4 2h8v5h-1v2h-1v1H6V9H5V7H4V2ZM1 3h3v1H2v2h2v1H1V3Zm11 0h3v4h-3V6h2V4h-2V3ZM7 10h2v2H7v-2Zm-2 2h6v1h1v2H4v-2h1v-1Z"/></svg>
+                                            PLACAR
+                                        </span>
+                                        <span class="mini-btn">
+                                            <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M7 1h2v2.2l1.6.6 1.5-1.5 1.6 1.6-1.5 1.5.6 1.6H15v2h-2.2l-.6 1.6 1.5 1.5-1.6 1.6-1.5-1.5-1.6.6V15H7v-2.2l-1.6-.6-1.5 1.5-1.6-1.6 1.5-1.5-.6-1.6H1V7h2.2l.6-1.6-1.5-1.5 1.6-1.6 1.5 1.5 1.6-.6V1Zm1 4.5A2.5 2.5 0 1 0 8 10.5 2.5 2.5 0 0 0 8 5.5Z"/></svg>
+                                            CONFIGURAÇÕES
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mini-corrida" aria-hidden="true">
+                                    <span class="mini-corredor mini-cavaleiro"></span>
+                                    <span class="mini-corredor mini-monstro"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="showcase-info">
+                            <span class="showcase-etiqueta" id="showcase-etiqueta">TABULEIRO 10 × 15</span>
+                            <h3 id="showcase-titulo">Movimentação Tática e Coleta</h3>
+                            <p id="showcase-desc">
+                                Caminhe pelos cenários gerados com obstáculos, inimigos patrulhando e itens espalhados pelo chão.
+                                Pisar em um item guarda-o imediatamente no seu inventário; alcançar a luz amarela no fim do mapa
+                                leva você para a próxima região.
+                            </p>
+
+                            <ul class="showcase-lista" id="showcase-lista">
+                                <li><strong>Controles:</strong> Teclas <code>WASD</code> ou Setas direcionais (com fila de até 3 comandos).</li>
+                                <li><strong>Saída Dourada:</strong> Bloqueada apenas em fases de Chefe até a vitória.</li>
+                                <li><strong>Trilha Sonora Dinâmica:</strong> Música própria para cada bioma, batalha e chefe.</li>
+                            </ul>
+
+                            <a href="../index.html" class="btn-pixel btn-primario btn-compacto">TESTAR NO JOGO</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REGIÕES E CHEFES -->
+        <section class="secao secao-escura" id="regioes">
+            <div class="container">
+                <header class="secao-cabecalho">
+                    <span class="secao-kicker">MUNDO DE WEBKNIGHT</span>
+                    <h2>4 Regiões e seus Guardiões</h2>
+                    <p>
+                        A cada <strong>5 transições</strong> de cenário sem derrota, a saída se fecha e um Chefe exclusivo
+                        da região bloqueia o caminho — sem chance de fuga e com ataques especiais a cada 3 ações.
+                    </p>
+                </header>
+
+                <div class="regioes-layout">
+                    <div class="regioes-seletor" role="tablist" aria-label="Selecionar região">
+                        <button class="regiao-btn ativa" data-regiao="Floresta" role="tab" aria-selected="true">
+                            <span class="regiao-cor" style="background:#558c3b;"></span>
+                            <span>
+                                <strong>Floresta</strong>
+                                <small>General da Floresta</small>
+                            </span>
+                        </button>
+                        <button class="regiao-btn" data-regiao="Cidade" role="tab" aria-selected="false">
+                            <span class="regiao-cor" style="background:#858585;"></span>
+                            <span>
+                                <strong>Cidade</strong>
+                                <small>Terror dos Escombros</small>
+                            </span>
+                        </button>
+                        <button class="regiao-btn" data-regiao="Ruina" role="tab" aria-selected="false">
+                            <span class="regiao-cor" style="background:#81765D;"></span>
+                            <span>
+                                <strong>Ruína</strong>
+                                <small>Lich das Ruínas</small>
+                            </span>
+                        </button>
+                        <button class="regiao-btn" data-regiao="Montanha" role="tab" aria-selected="false">
+                            <span class="regiao-cor" style="background:#A6ADB5;"></span>
+                            <span>
+                                <strong>Montanha</strong>
+                                <small>Soberano da Neve</small>
+                            </span>
+                        </button>
+                    </div>
+
+                    <div class="moldura-rpg regiao-detalhe" id="regiao-detalhe">
+                        <div class="regiao-topo">
+                            <div>
+                                <span class="regiao-badge" id="regiao-badge">BIOMA ATUAL</span>
+                                <h3 id="regiao-nome">Floresta</h3>
+                            </div>
+                            <div class="regiao-paleta" id="regiao-paleta" aria-label="Paleta de cores da região">
+                                <span title="Piso" style="background:#558c3b;"></span>
+                                <span title="Parede" style="background:#344D2D;"></span>
+                                <span title="Saída" style="background:#D9C65B;"></span>
+                            </div>
+                        </div>
+
+                        <p class="regiao-lore" id="regiao-lore">
+                            Árvores colossais e sombras úmidas cercam cada clareira. O som de passos nas folhas secas
+                            anuncia que orcs patrulham a névoa.
+                        </p>
+
+                        <div class="chefe-box">
+                            <div class="chefe-sprite-wrap">
+                                <div class="sprite-animado orc-idle" id="chefe-sprite"></div>
+                            </div>
+                            <div class="chefe-dados">
+                                <span class="chefe-label">CHEFE DA REGIÃO</span>
+                                <h4 id="chefe-nome">General da Floresta</h4>
+                                <p class="chefe-especial">
+                                    Golpe Especial: <strong id="chefe-especial">Fúria da Floresta</strong> (1.6× de dano ignorando defesa)
+                                </p>
+                                <div class="chefe-stats" id="chefe-stats">
+                                    <span>HP: <strong>100</strong></span>
+                                    <span>FOR: <strong>16</strong></span>
+                                    <span>DEF: <strong>8</strong></span>
+                                    <span>VEL: <strong>18</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="regiao-nota">
+                            * Chefes sempre derrubam itens e concedem 150 XP base — além de desbloquearem a Poção de Cura Maior.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BESTIÁRIO INTERATIVO -->
+        <section class="secao secao-padrao" id="bestiario">
+            <div class="container">
+                <header class="secao-cabecalho">
+                    <span class="secao-kicker">PERSONAGENS & MONSTROS</span>
+                    <h2>Bestiário em Pixel Art</h2>
+                    <p>
+                        Clique em <strong>Atacar</strong> em qualquer cartão para alternar a animação real do spritesheet do jogo.
+                    </p>
+                </header>
+
+                <div class="bestiario-grid">
+                    <!-- Jogador -->
+                    <article class="moldura-rpg criatura-card criatura-heroi">
+                        <div class="criatura-topo">
+                            <span class="criatura-papel papel-heroi">PROTAGONISTA</span>
+                            <button class="btn-animar" data-alvo="heroi" data-estado="idle">Atacar</button>
+                        </div>
+                        <div class="criatura-palco">
+                            <div class="sprite-animado cavaleiro-idle" id="sprite-heroi"></div>
+                        </div>
+                        <h3>Aventureiro</h3>
+                        <p class="criatura-desc">Cavaleiro perdido que evolui seus atributos a cada vitória.</p>
+                        <ul class="stats-barras">
+                            <li><span>Vida</span><div class="barra"><i style="width:100%"></i></div><strong>100</strong></li>
+                            <li><span>Força</span><div class="barra"><i style="width:75%"></i></div><strong>18</strong></li>
+                            <li><span>Defesa</span><div class="barra"><i style="width:65%"></i></div><strong>10</strong></li>
+                            <li><span>Veloc.</span><div class="barra"><i style="width:85%"></i></div><strong>20</strong></li>
+                        </ul>
+                    </article>
+
+                    <!-- Orc -->
+                    <article class="moldura-rpg criatura-card">
+                        <div class="criatura-topo">
+                            <span class="criatura-papel">FLORESTA</span>
+                            <button class="btn-animar" data-alvo="orc" data-estado="idle">Atacar</button>
+                        </div>
+                        <div class="criatura-palco">
+                            <div class="sprite-animado orc-idle" id="sprite-orc"></div>
+                        </div>
+                        <h3>Orc</h3>
+                        <p class="criatura-desc">Guerreiro feroz das florestas.</p>
+                        <ul class="stats-barras">
+                            <li><span>Vida</span><div class="barra"><i style="width:35%"></i></div><strong>35</strong></li>
+                            <li><span>Força</span><div class="barra"><i style="width:48%"></i></div><strong>11</strong></li>
+                            <li><span>Defesa</span><div class="barra"><i style="width:42%"></i></div><strong>6</strong></li>
+                            <li><span>Veloc.</span><div class="barra"><i style="width:52%"></i></div><strong>12</strong></li>
+                        </ul>
+                    </article>
+
+                    <!-- Troll -->
+                    <article class="moldura-rpg criatura-card">
+                        <div class="criatura-topo">
+                            <span class="criatura-papel">CIDADE</span>
+                            <button class="btn-animar" data-alvo="troll" data-estado="idle">Atacar</button>
+                        </div>
+                        <div class="criatura-palco">
+                            <div class="sprite-animado troll-idle" id="sprite-troll"></div>
+                        </div>
+                        <h3>Troll</h3>
+                        <p class="criatura-desc">Brutamontes das ruas abandonadas.</p>
+                        <ul class="stats-barras">
+                            <li><span>Vida</span><div class="barra"><i style="width:45%"></i></div><strong>45</strong></li>
+                            <li><span>Força</span><div class="barra"><i style="width:52%"></i></div><strong>12</strong></li>
+                            <li><span>Defesa</span><div class="barra"><i style="width:55%"></i></div><strong>8</strong></li>
+                            <li><span>Veloc.</span><div class="barra"><i style="width:44%"></i></div><strong>10</strong></li>
+                        </ul>
+                    </article>
+
+                    <!-- Vorax -->
+                    <article class="moldura-rpg criatura-card">
+                        <div class="criatura-topo">
+                            <span class="criatura-papel">RUÍNA</span>
+                            <button class="btn-animar" data-alvo="vorax" data-estado="idle">Atacar</button>
+                        </div>
+                        <div class="criatura-palco">
+                            <div class="sprite-animado vorax-idle" id="sprite-vorax"></div>
+                        </div>
+                        <h3>Vorax</h3>
+                        <p class="criatura-desc">Engolidor de cavaleiros.</p>
+                        <ul class="stats-barras">
+                            <li><span>Vida</span><div class="barra"><i style="width:35%"></i></div><strong>35</strong></li>
+                            <li><span>Força</span><div class="barra"><i style="width:48%"></i></div><strong>11</strong></li>
+                            <li><span>Defesa</span><div class="barra"><i style="width:42%"></i></div><strong>6</strong></li>
+                            <li><span>Veloc.</span><div class="barra"><i style="width:92%"></i></div><strong>22</strong></li>
+                        </ul>
+                    </article>
+
+                    <!-- Trigon -->
+                    <article class="moldura-rpg criatura-card">
+                        <div class="criatura-topo">
+                            <span class="criatura-papel">MONTANHA</span>
+                            <button class="btn-animar" data-alvo="trigon" data-estado="idle">Atacar</button>
+                        </div>
+                        <div class="criatura-palco">
+                            <div class="sprite-animado trigon-idle" id="sprite-trigon"></div>
+                        </div>
+                        <h3>Trigon</h3>
+                        <p class="criatura-desc">Demônio da noite.</p>
+                        <ul class="stats-barras">
+                            <li><span>Vida</span><div class="barra"><i style="width:45%"></i></div><strong>45</strong></li>
+                            <li><span>Força</span><div class="barra"><i style="width:62%"></i></div><strong>14</strong></li>
+                            <li><span>Defesa</span><div class="barra"><i style="width:48%"></i></div><strong>7</strong></li>
+                            <li><span>Veloc.</span><div class="barra"><i style="width:76%"></i></div><strong>18</strong></li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ITENS & INVENTÁRIO -->
+        <section class="secao secao-escura" id="itens">
+            <div class="container">
+                <header class="secao-cabecalho">
+                    <span class="secao-kicker">ARSENAL & POÇÕES</span>
+                    <h2>Itens de Batalha</h2>
+                    <p>
+                        Encontre itens espalhados pelo mapa ou conquiste espólios derrotando inimigos (50% nos comuns, 100% nos chefes).
+                    </p>
+                </header>
+
+                <div class="itens-grid">
+                    <article class="moldura-rpg item-card">
+                        <div class="item-slot">
+                            <img src="../assets/sprites/potion-hp.png" alt="Poção de Cura">
+                        </div>
+                        <div>
+                            <span class="item-tipo tipo-cura">CURA</span>
+                            <h3>Poção de Cura</h3>
+                            <p>Recupera <strong>45 pontos de vida</strong> durante a batalha. Você já começa a jornada com uma no inventário.</p>
+                        </div>
+                    </article>
+
+                    <article class="moldura-rpg item-card">
+                        <div class="item-slot">
+                            <img src="../assets/sprites/potion-hp-big.png" alt="Poção de Cura Maior">
+                        </div>
+                        <div>
+                            <span class="item-tipo tipo-chefe">EXCLUSIVA DE CHEFE</span>
+                            <h3>Poção de Cura Maior</h3>
+                            <p>Recupera <strong>90 pontos de vida</strong>. Só pode ser obtida após derrotar os temidos Chefes de fase.</p>
+                        </div>
+                    </article>
+
+                    <article class="moldura-rpg item-card">
+                        <div class="item-slot">
+                            <img src="../assets/sprites/magic-attack.png" alt="Magia de Ataque">
+                        </div>
+                        <div>
+                            <span class="item-tipo tipo-ataque">DANO MÁGICO</span>
+                            <h3>Magia de Ataque</h3>
+                            <p>Causa <strong>27 + 8 × nível</strong> de dano direto no inimigo, ignorando completamente a defesa do alvo.</p>
+                        </div>
+                    </article>
+
+                    <article class="moldura-rpg item-card">
+                        <div class="item-slot">
+                            <img src="../assets/sprites/potion-fury.png" alt="Poção de Fúria">
+                        </div>
+                        <div>
+                            <span class="item-tipo tipo-buff">BUFF TEMPORÁRIO</span>
+                            <h3>Poção de Fúria</h3>
+                            <p>Concede <strong>+10 de Força</strong> até o fim da batalha atual para golpes devastadores.</p>
+                        </div>
+                    </article>
+
+                    <article class="moldura-rpg item-card">
+                        <div class="item-slot">
+                            <img src="../assets/sprites/potion-iron.png" alt="Poção de Ferro">
+                        </div>
+                        <div>
+                            <span class="item-tipo tipo-buff">BUFF TEMPORÁRIO</span>
+                            <h3>Poção de Ferro</h3>
+                            <p>Concede <strong>+10 de Defesa</strong> até o término da batalha para resistir contra chefes.</p>
+                        </div>
+                    </article>
+
+                    <article class="moldura-rpg item-card">
+                        <div class="item-slot">
+                            <img src="../assets/sprites/potion-speed.png" alt="Poção de Agilidade">
+                        </div>
+                        <div>
+                            <span class="item-tipo tipo-buff">BUFF TEMPORÁRIO</span>
+                            <h3>Poção de Agilidade</h3>
+                            <p>Adiciona <strong>+30 de Velocidade</strong> na batalha, ampliando chances de esquiva e fuga.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTELIGÊNCIA ARTIFICIAL & MODOS -->
+        <section class="secao secao-padrao" id="ia">
+            <div class="container">
+                <div class="moldura-rpg ia-destaque">
+                    <div class="ia-texto">
+                        <div class="ia-titulo-linha">
+                            <img src="../assets/img/logotypes/Google_Gemini_icon.svg" alt="Google Gemini" class="ia-logo">
+                            <span class="secao-kicker">MOTOR PROCEDURAL</span>
+                        </div>
+                        <h2>Geração com Google Gemini — ou Modo Padrão</h2>
+                        <p>
+                            Ao clicar em <strong>JOGAR!</strong>, você escolhe se deseja gerar o mapa e a narrativa com a IA do Google Gemini
+                            ou utilizar os cenários e textos padrão embutidos no código.
+                        </p>
+
+                        <div class="ia-cards-internos">
+                            <div class="ia-subcard">
+                                <h4>Mapas 10×15 Inéditos</h4>
+                                <p>A IA cria o layout de pisos, paredes, inimigos e itens respeitando o bioma atual.</p>
+                            </div>
+                            <div class="ia-subcard">
+                                <h4>Narrativa com Memória</h4>
+                                <p>O texto considera os últimos 3 trechos da sua jornada e como você enfrentou cada fase.</p>
+                            </div>
+                            <div class="ia-subcard">
+                                <h4>Rodízio de Chaves API</h4>
+                                <p>Cadastre uma ou várias chaves nas Configurações — o jogo alterna automaticamente entre elas.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ia-cta-box">
+                        <p class="ia-cta-titulo">Pronto para entrar na floresta?</p>
+                        <p class="ia-cta-sub">Jogue direto no navegador, sem instalar nada.</p>
+                        <a href="../index.html" class="btn-pixel btn-primario">INICIAR AVENTURA</a>
+                        <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="ia-link-chave">
+                            Obter chave API no Google AI Studio ↗
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EQUIPE & CRÉDITOS -->
+        <section class="secao secao-escura" id="equipe">
+            <div class="container">
+                <header class="secao-cabecalho">
+                    <span class="secao-kicker">DESENVOLVIMENTO</span>
+                    <h2>Equipe & Tecnologias</h2>
+                    <p>
+                        Projeto acadêmico desenvolvido para o curso de <strong>Tecnologia em Sistemas para Internet</strong> —
+                        Instituto Federal de Educação, Ciência e Tecnologia do Sudeste de Minas Gerais.
+                    </p>
+                </header>
+
+                <div class="tech-pills">
+                    <span>HTML5</span>
+                    <span>CSS3 Pixel Art</span>
+                    <span>JavaScript ES Modules</span>
+                    <span>Google Gemini API</span>
+                    <span>Firebase Auth & Firestore</span>
+                </div>
+
+                <div class="equipe-grid">
+                    <a class="moldura-rpg membro-card" href="https://github.com/g-alvaro-ti" target="_blank" rel="noopener noreferrer">
+                        <strong>Gabriel Álvaro</strong>
+                        <span>@g-alvaro-ti ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/Matheus-lsh" target="_blank" rel="noopener noreferrer">
+                        <strong>Matheus Leite</strong>
+                        <span>@Matheus-lsh ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/Oliveira-breno" target="_blank" rel="noopener noreferrer">
+                        <strong>Breno Emanuel</strong>
+                        <span>@Oliveira-breno ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/pamelasimoes" target="_blank" rel="noopener noreferrer">
+                        <strong>Pamela de Andrade</strong>
+                        <span>@pamelasimoes ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/ma7heus-carvalho" target="_blank" rel="noopener noreferrer">
+                        <strong>Matheus José</strong>
+                        <span>@ma7heus-carvalho ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/Evandro0981" target="_blank" rel="noopener noreferrer">
+                        <strong>Evandro Rodrigues</strong>
+                        <span>@Evandro0981 ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/Gabrielmmjs" target="_blank" rel="noopener noreferrer">
+                        <strong>Gabriel Moraes</strong>
+                        <span>@Gabrielmmjs ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/GuilhermeHTSI" target="_blank" rel="noopener noreferrer">
+                        <strong>Guilherme Henrique</strong>
+                        <span>@GuilhermeHTSI ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/gustavocunha-io" target="_blank" rel="noopener noreferrer">
+                        <strong>Gustavo Aparecido</strong>
+                        <span>@gustavocunha-io ↗</span>
+                    </a>
+                    <a class="moldura-rpg membro-card" href="https://github.com/PedroNunes0z" target="_blank" rel="noopener noreferrer">
+                        <strong>Pedro Nunes</strong>
+                        <span>@PedroNunes0z ↗</span>
+                    </a>
+                </div>
+
+                <div class="creditos-assets">
+                    <h3>Créditos dos Assets</h3>
+                    <ul>
+                        <li><a href="https://www.behance.net/gallery/195922117/Pixelart-backgrounds-for-asquad-based-strategy-RPG" target="_blank" rel="noopener noreferrer">Pixelart backgrounds for a squad-based strategy RPG</a></li>
+                        <li><a href="https://zerie.itch.io/tiny-rpg-character-asset-pack" target="_blank" rel="noopener noreferrer">Tiny RPG Character Asset Pack 01 V2.0</a></li>
+                        <li><a href="https://zerie.itch.io/tiny-rpg-character-asset-pack-02" target="_blank" rel="noopener noreferrer">Tiny RPG Character Asset Pack 02 V2.0</a></li>
+                        <li><a href="https://alexs-assets.itch.io/16x16-rpg-item-pack" target="_blank" rel="noopener noreferrer">16x16 RPG Item Pack</a></li>
+                        <li><a href="https://temok.itch.io/heart-container-animated-in-pixel-art" target="_blank" rel="noopener noreferrer">Animated Heart Container In Pixel Art</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <span class="brand-nome">WEBKNIGHT</span>
+                <p>RPG de combate em turnos em uma página web.</p>
+            </div>
+            <div class="footer-links">
+                <a href="#topo">Voltar ao topo</a>
+                <a href="../index.html">Abrir o Jogo</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/site.js"></script>
+</body>
+</html>

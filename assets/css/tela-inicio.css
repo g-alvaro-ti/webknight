@@ -101,6 +101,14 @@
     display: none;
 }
 
+.btn-apresentacao {
+    margin-right: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
 .usuario-logado {
     padding: 10px 16px;
 
@@ -832,6 +840,7 @@ a {
     .barra-superior {
         min-height: 55px;
         padding: 10px 12px;
+        flex-wrap: wrap;
     }
 
     .btn-conta {
