@@ -601,6 +601,10 @@
     margin-bottom: 18px;
 }
 
+a {
+    color: rgb(0, 114, 245);   
+}
+
 /* Lista de chaves cadastradas */
 #lista-chaves-gemini {
     list-style: none;
